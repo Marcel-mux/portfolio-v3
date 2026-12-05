@@ -65,11 +65,11 @@
 .lv-band {
   position: relative; overflow: hidden;
   height: clamp(58px, 7.6vw, 102px);
-  background: rgba(244, 243, 239, .38);
+  background: var(--bg-band);
   border-bottom: 1px solid var(--border-subtle);
 }
 .lv-band--rev {
-  background: rgba(234, 232, 225, .48);
+  background: var(--bg-band-rev);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 0;
 }
@@ -88,7 +88,7 @@
   font-size: clamp(36px, 5.2vw, 76px);
   font-weight: 800; letter-spacing: -0.05em; line-height: 1;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(22, 22, 20, .24);
+  -webkit-text-stroke: 1px var(--band-stroke);
   padding-right: .55em;
 }
 .lv-band__t span.on {
@@ -144,7 +144,7 @@
 }
 .lv-dots i {
   position: absolute; left: -36px; top: -36px; right: 0; bottom: 0;
-  background-image: radial-gradient(circle, rgba(22, 22, 20, .20) 1px, transparent 1.3px);
+  background-image: radial-gradient(circle, var(--dot-grid) 1px, transparent 1.3px);
   background-size: 36px 36px;
   animation: lv-dots 16s linear infinite;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
@@ -166,7 +166,8 @@
 .lv-br .tag {
   position: absolute; right: 10px; top: 8px;
   font-size: 11px; color: var(--text-on-dark);
-  background: rgba(22, 22, 20, .88);
+  background: var(--bg-pill-dark);
+  border: 1px solid var(--border-dark);
   padding: 4px 9px; border-radius: var(--r-xs);
 }
 .lv-br .tag::before {

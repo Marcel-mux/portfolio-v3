@@ -13,6 +13,88 @@
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
 
   /* ---------------------------------------------------------
+     theme controller (light / dark obsidian + iris ripple transition)
+     --------------------------------------------------------- */
+  const themeToggle = $('#themeToggle');
+  const themeLabel = $('#themeLabel');
+  const metaTheme = $('#metaThemeColor');
+  let themeAnimTimer = 0;
+  let themeTransitionLock = false;
+
+  function currentTheme() {
+    return root.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(mode, persist) {
+    const isDark = mode === 'dark';
+    root.dataset.theme = mode;
+    if (metaTheme) metaTheme.content = isDark ? '#141412' : '#F4F3EF';
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
+    if (persist) {
+      try { localStorage.setItem('mt-theme', mode); } catch (_) {}
+    }
+    if (window.__bgField && typeof window.__bgField.setTheme === 'function') {
+      window.__bgField.setTheme(mode, true);
+    }
+  }
+
+  applyTheme(currentTheme(), false);
+
+  const osDarkMQ = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if (osDarkMQ) {
+    const onOsChange = e => {
+      try {
+        if (localStorage.getItem('mt-theme')) return;
+      } catch (_) {}
+      applyTheme(e.matches ? 'dark' : 'light', false);
+    };
+    if (osDarkMQ.addEventListener) osDarkMQ.addEventListener('change', onOsChange);
+    else if (osDarkMQ.addListener) osDarkMQ.addListener(onOsChange);
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      if (themeTransitionLock) return;
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+      const rect = themeToggle.getBoundingClientRect();
+      const cx = Math.round(rect.left + rect.width / 2);
+      const cy = Math.round(rect.top + rect.height / 2);
+
+      if (!RM && window.__bgField && typeof window.__bgField.spawnRipple === 'function') {
+        window.__bgField.spawnRipple(cx, cy, 1.35);
+      }
+
+      if (!RM && typeof document.startViewTransition === 'function') {
+        themeTransitionLock = true;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+        const maxR = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
+        const vt = document.startViewTransition(() => applyTheme(next, true));
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${maxR}px at ${cx}px ${cy}px)`] },
+            { duration: 640, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' }
+          );
+        }).catch(() => {});
+        vt.finished.finally(() => {
+          themeTransitionLock = false;
+        });
+      } else {
+        if (!RM) {
+          root.classList.add('theme-animating');
+          clearTimeout(themeAnimTimer);
+          themeAnimTimer = setTimeout(() => root.classList.remove('theme-animating'), 520);
+        }
+        applyTheme(next, true);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
      nav: menu, mobile, anchors, active section
      --------------------------------------------------------- */
   let lenis = null;
@@ -634,7 +716,7 @@
     const words = ft.textContent.trim().split(/\s+/);
     ft.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
     gsap.timeline({ scrollTrigger: { trigger: ft, start: 'top 84%', end: 'bottom 64%', scrub: 0.35 } })
-      .to($$('.w', ft), { color: '#161614', stagger: 0.1, ease: 'none' });
+      .to($$('.w', ft), { opacity: 1, stagger: 0.1, ease: 'none' });
   }
 
   const approachImg = $('.approach-img img');

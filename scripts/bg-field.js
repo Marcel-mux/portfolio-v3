@@ -349,6 +349,11 @@
     var pCr = Math.min(W, H) * (isMobile ? 0.54 : 0.42);
     ctx.drawImage(sprites[2], fx - pCr, fy - pCr, pCr * 2, pCr * 2);
 
+    // Calm ribbons & lattice slightly behind dense light/dark readable surfaces
+    var isContentSurface = isDark && (s.mode === 'global' || s.mode === 'hero');
+    var inkScale = isContentSurface ? 0.68 : 1;
+    if (inkScale !== 1) ctx.globalAlpha = inkScale;
+
     /* ---- LAYER 2: Warped Architectural Drafting Lattice & Registration Crosshairs ---- */
     var gridStep = isMobile ? 64 : 84;
     var sampleStep = isMobile ? 48 : 56;
@@ -439,7 +444,7 @@
             wcy += cdy * cg * 0.10;
           }
           var arm = 3.5 + lit * 3.2;
-          ctx.globalAlpha = Math.min(1, lit * 0.92);
+          ctx.globalAlpha = Math.min(1, lit * 0.92) * inkScale;
           ctx.strokeStyle = lit > 0.34 ? pal.crosshair : pal.crosshairInk;
           ctx.beginPath();
           ctx.moveTo(wcx - arm, wcy);
@@ -450,7 +455,7 @@
         }
       }
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = inkScale;
 
     /* ---- LAYER 3: 3D-Layered Flowing Topographic Contour Ribbons ---- */
     var ribbonCount = isMobile ? 12 : (s.mode === 'void' ? 14 : 18);
@@ -528,6 +533,7 @@
     }
 
     /* ---- LAYER 5: Expanding Interactive Architectural Ripple Rings ---- */
+    ctx.globalAlpha = 1;
     for (var rj = 0; rj < rippleCount; rj++) {
       var rpDraw = localRipplesPool[rj];
       if (rpDraw.rad < 4) continue;
@@ -625,8 +631,9 @@
   var heroSec = document.querySelector('.hero');
   var contactSec = document.querySelector('.contact');
 
-  var surfAmbient = createSurface(ambientCanvas, { theme: 'light', mode: 'global', fixed: true, initiallyVisible: true });
-  var surfHero = createSurface(heroCanvas, { host: heroSec, theme: 'light', mode: 'hero', fixed: false, initiallyVisible: true });
+  var initialTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  var surfAmbient = createSurface(ambientCanvas, { theme: initialTheme, mode: 'global', fixed: true, initiallyVisible: true });
+  var surfHero = createSurface(heroCanvas, { host: heroSec, theme: initialTheme, mode: 'hero', fixed: false, initiallyVisible: true });
   var surfVoid = createSurface(heroVoidCanvas, { host: heroSec, theme: 'dark', mode: 'void', fixed: false, initiallyVisible: true });
   var surfContact = createSurface(contactCanvas, { host: contactSec, theme: 'dark', mode: 'contact', fixed: false, initiallyVisible: false });
 
@@ -766,6 +773,10 @@
       }
     }
 
+    renderVisible();
+  }
+
+  function renderVisible() {
     // Determine occlusion so we never double-draw hidden full-screen canvases
     var heroCoversFull = !!(surfHero && surfHero.visible && surfHero.rectTop <= 2 && surfHero.rectBottom >= state.vh - 2);
     var contactCoversFull = !!(surfContact && surfContact.visible && surfContact.rectTop <= 2 && surfContact.rectBottom >= state.vh - 2);
@@ -803,12 +814,19 @@
     else start();
   });
 
-  // Expose minimal debug hook (non-intrusive)
+  // Expose theme & debug hooks
   window.__bgField = {
     spawnRipple: spawnRipple,
+    setTheme: function (theme, renderNow) {
+      var t = theme === 'dark' ? 'dark' : 'light';
+      if (surfAmbient) surfAmbient.theme = t;
+      if (surfHero) surfHero.theme = t;
+      if (renderNow) renderVisible();
+    },
     getState: function () {
       return {
         t: state.t,
+        theme: surfAmbient ? surfAmbient.theme : initialTheme,
         surfaces: surfaces.length,
         activeRipples: state.ripples.length,
         scrollEnergy: state.scrollEnergy

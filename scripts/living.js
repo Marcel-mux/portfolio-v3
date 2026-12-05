@@ -314,7 +314,7 @@
     var ring = el('div', 'lv-ring lv-a',
       '<svg viewBox="0 0 400 400">' +
       '<g class="r1">' + tk + '</g>' +
-      '<g class="r2"><circle cx="200" cy="200" r="170" fill="none" stroke="#C84B31" stroke-opacity=".55" stroke-dasharray="42 280"/><circle cx="200" cy="200" r="170" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-dasharray="2 8"/></g>' +
+      '<g class="r2"><circle cx="200" cy="200" r="170" fill="none" stroke="var(--accent-signal)" stroke-opacity=".55" stroke-dasharray="42 280"/><circle cx="200" cy="200" r="170" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-dasharray="2 8"/></g>' +
       '</svg>'
     );
     ring.setAttribute('aria-hidden', 'true');

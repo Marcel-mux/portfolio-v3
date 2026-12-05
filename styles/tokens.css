@@ -1,13 +1,31 @@
 /* ============================================================
    TOKENS — Editorial-Technical Minimalism / warm architectural canvas
-   Single source of truth. Dark mode is a later add via [data-theme].
+   Single source of truth synced across light & dark obsidian modes.
    ============================================================ */
-:root {
+:root,
+[data-theme="light"] {
   /* surfaces */
   --bg-canvas: #F4F3EF;
   --bg-surface: #EAE8E1;
   --bg-dark: #161614;
   --bg-dark-2: #1E1D1A;
+  --bg-card: rgba(244, 243, 239, .95);
+  --bg-surface-veil: rgba(234, 232, 225, .56);
+  --bg-nav-scrolled: rgba(244, 243, 239, .94);
+  --bg-tag: rgba(244, 243, 239, .94);
+  --bg-chip: rgba(244, 243, 239, .75);
+  --bg-pill-dark: rgba(22, 22, 20, .88);
+  --bg-foot: rgba(244, 243, 239, .45);
+  --bg-band: rgba(244, 243, 239, .38);
+  --bg-band-rev: rgba(234, 232, 225, .48);
+  --bg-dim: #0C0C0B;
+
+  /* atmospheric washes */
+  --wash-a: radial-gradient(circle, rgba(196, 74, 44, .105) 0%, rgba(216, 174, 140, .14) 40%, transparent 72%);
+  --wash-b: radial-gradient(circle, rgba(255, 252, 244, .78) 0%, rgba(216, 204, 182, .34) 46%, transparent 74%);
+  --hero-wash-a: rgba(184, 62, 37, .055);
+  --hero-wash-b: rgba(255, 253, 248, .58);
+  --hero-void: #161614;
 
   /* ink */
   --text-primary: #161614;
@@ -15,10 +33,26 @@
   --text-muted: #66635B;
   --text-on-dark: #EFEDE6;
   --text-on-dark-2: #B3B0A7;
+  --fill-dim: #9B968A;
+  --selection-ink: #F4F3EF;
 
-  /* lines */
+  /* buttons */
+  --btn-hover-bg: #1E1D1A;
+  --btn-hover-fg: #F4F3EF;
+  --btn-accent-bg: #B83E25;
+  --btn-accent-hover: #9C321C;
+  --btn-accent-fg: #FFFFFF;
+
+  /* lines & chrome */
   --border-subtle: #DCD9D0;
+  --border-surface: #CFCBC0;
   --border-dark: rgba(239, 237, 230, 0.18);
+  --ring-border: rgba(22, 22, 20, .45);
+  --band-stroke: rgba(22, 22, 20, .24);
+  --dot-grid: rgba(22, 22, 20, .20);
+  --grid-hairline: rgba(22, 22, 20, .038);
+  --shadow-card: 0 -18px 42px rgba(22, 22, 20, .09);
+  --shadow-dark-card: 0 -22px 52px rgba(0, 0, 0, .28);
 
   /* signal */
   --accent-signal: #B83E25;
@@ -47,6 +81,59 @@
   --r-pill: 999px;
 
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #141412;
+  --bg-surface: #1B1A17;
+  --bg-dark: #0C0C0A;
+  --bg-dark-2: #22211D;
+  --bg-card: rgba(28, 27, 24, .95);
+  --bg-surface-veil: rgba(27, 26, 23, .68);
+  --bg-nav-scrolled: rgba(20, 20, 18, .92);
+  --bg-tag: rgba(24, 24, 21, .92);
+  --bg-chip: rgba(28, 27, 24, .82);
+  --bg-pill-dark: rgba(12, 12, 10, .92);
+  --bg-foot: rgba(18, 18, 16, .62);
+  --bg-band: rgba(20, 20, 18, .50);
+  --bg-band-rev: rgba(27, 26, 23, .62);
+  --bg-dim: #050504;
+
+  --wash-a: radial-gradient(circle, rgba(214, 82, 50, .14) 0%, rgba(184, 62, 37, .06) 44%, transparent 72%);
+  --wash-b: radial-gradient(circle, rgba(168, 130, 92, .11) 0%, rgba(116, 94, 70, .05) 48%, transparent 74%);
+  --hero-wash-a: rgba(233, 122, 94, .085);
+  --hero-wash-b: rgba(168, 130, 92, .055);
+  --hero-void: #080807;
+
+  --text-primary: #EFEDE6;
+  --text-secondary: #C2BFB6;
+  --text-muted: #98948A;
+  --text-on-dark: #EFEDE6;
+  --text-on-dark-2: #B3B0A7;
+  --fill-dim: #68655E;
+  --selection-ink: #141412;
+
+  --btn-hover-bg: #DFDDD4;
+  --btn-hover-fg: #141412;
+  --btn-accent-bg: #C84B31;
+  --btn-accent-hover: #DA5A3F;
+  --btn-accent-fg: #FFFFFF;
+
+  --border-subtle: rgba(239, 237, 230, 0.14);
+  --border-surface: rgba(239, 237, 230, 0.20);
+  --border-dark: rgba(239, 237, 230, 0.18);
+  --ring-border: rgba(239, 237, 230, .42);
+  --band-stroke: rgba(239, 237, 230, .20);
+  --dot-grid: rgba(239, 237, 230, .16);
+  --grid-hairline: rgba(239, 237, 230, .045);
+  --shadow-card: 0 -20px 48px rgba(0, 0, 0, .45);
+  --shadow-dark-card: 0 -22px 54px rgba(0, 0, 0, .62);
+
+  --accent-signal: #E97A5E;
+  --accent-hover: #F28F75;
+  --accent-soft: rgba(233, 122, 94, 0.14);
+
+  color-scheme: dark;
 }
 
 @media (min-width: 900px) {
