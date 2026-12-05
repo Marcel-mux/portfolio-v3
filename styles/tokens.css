@@ -1,0 +1,57 @@
+/* ============================================================
+   TOKENS — Editorial-Technical Minimalism / warm architectural canvas
+   Single source of truth. Dark mode is a later add via [data-theme].
+   ============================================================ */
+:root {
+  /* surfaces */
+  --bg-canvas: #F4F3EF;
+  --bg-surface: #EAE8E1;
+  --bg-dark: #161614;
+  --bg-dark-2: #1E1D1A;
+
+  /* ink */
+  --text-primary: #161614;
+  --text-secondary: #52504A;
+  --text-muted: #66635B;
+  --text-on-dark: #EFEDE6;
+  --text-on-dark-2: #B3B0A7;
+
+  /* lines */
+  --border-subtle: #DCD9D0;
+  --border-dark: rgba(239, 237, 230, 0.18);
+
+  /* signal */
+  --accent-signal: #B83E25;
+  --accent-hover: #9C321C;
+  --accent-soft: rgba(184, 62, 37, 0.10);
+
+  /* type */
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Instrument Serif", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* metrics */
+  --max: 1320px;
+  --gutter: 24px;
+  --gap: 24px;
+  --nav-h: 72px;
+
+  /* motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur: 500ms;
+
+  /* radii — sharp by default, never bubbly */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-pill: 999px;
+
+  color-scheme: light;
+}
+
+@media (min-width: 900px) {
+  :root { --gutter: 40px; }
+}
+@media (min-width: 1400px) {
+  :root { --gutter: 48px; }
+}

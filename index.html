@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marcelino Turangan — AI Systems &amp; Web Engineer</title>
+<meta name="description" content="Marcelino M. Turangan builds AI systems, full-stack PWAs and self-hosted Linux infrastructure from Nusantara (IKN), Indonesia. Selected work, process and contact.">
+<meta name="theme-color" content="#F4F3EF">
+<link rel="canonical" href="https://marcelt.my.id/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F3EF'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23161614' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23C84B31'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marcelino Turangan — AI Systems &amp; Web Engineer">
+<meta property="og:description" content="AI agents, full-stack PWAs and self-hosted Linux infrastructure. Built and operated from Nusantara (IKN).">
+<meta property="og:url" content="https://marcelt.my.id/">
+<meta property="og:image" content="https://marcelt.my.id/assets/img/portrait-4x5.webp">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/site.css">
+<link rel="stylesheet" href="styles/living.css">
+</head>
+<body data-page="home">
+
+<!-- subtle paper grain, pointer-free -->
+<canvas class="grain" id="grain" aria-hidden="true"></canvas>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- desktop cursor, enabled by JS on fine pointers -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <span class="cursor-ring"><span class="cursor-label" id="cursorLabel"></span></span>
+  <span class="cursor-dot"></span>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Marcelino Turangan, home">
+    <span class="brand-mark">MT<span class="dot">.</span></span>
+    <span class="brand-sub">Marcelino Turangan — Systems &amp; Web</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#work">Work</a>
+    <a href="#process">Process</a>
+    <a href="#log">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-right">
+    <span class="avail mono"><i aria-hidden="true"></i>Available · Q1 2027</span>
+    <a class="btn btn-small" href="#contact" data-magnetic data-cursor="Talk">Let's talk</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <a href="#work"><em>01</em> Work</a>
+    <a href="#process"><em>02</em> Process</a>
+    <a href="#log"><em>03</em> Experience</a>
+    <a href="#services"><em>04</em> Services</a>
+    <a href="#contact"><em>05</em> Contact</a>
+  </nav>
+  <div class="menu-foot">
+    <a class="btn btn-accent" href="#contact">Start a conversation <span aria-hidden="true">→</span></a>
+    <p class="mono">IKN · UTC+8 · marcelturangan2@gmail.com</p>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ============ 01 / HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-hud" id="heroHud" aria-hidden="true">
+    <div class="hud-grid" id="hudGrid"></div>
+    <div class="hud-spot" id="hudSpot"></div>
+    <div class="hud-plate">
+      <svg viewBox="0 0 400 400" fill="none">
+        <g class="p1">
+          <circle cx="200" cy="200" r="186" stroke="currentColor" stroke-opacity=".22" stroke-dasharray="1 7"/>
+        </g>
+        <g class="p2">
+          <circle cx="200" cy="200" r="154" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="40 14"/>
+        </g>
+        <g class="p3">
+          <circle cx="200" cy="200" r="120" stroke="currentColor" stroke-opacity=".18"/>
+          <path d="M200 66V86M200 314V334M66 200H86M314 200H334" stroke="currentColor" stroke-opacity=".45"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="kicker mono"><span>Systems &amp; product engineering</span><span>Nusantara · IKN</span></p>
+      <h1 class="hl" aria-label="Systems that actually ship.">
+        <span class="hl-line"><span class="hl-inner">Systems that</span></span>
+        <span class="hl-line"><span class="hl-inner"><em>actually ship.</em></span></span>
+      </h1>
+      <p class="hero-sub">I design and operate the full path — AI agent gateways, full-stack PWAs, and the Linux infrastructure underneath them. Six years of solo production ownership, no handoffs, no theatre.</p>
+      <div class="hero-cta">
+        <a class="btn btn-accent" href="#work" data-magnetic data-cursor="View">View selected work <span aria-hidden="true">→</span></a>
+        <a class="link" href="assets/Marcelino-Turangan-CV.pdf" target="_blank" rel="noopener">Read résumé <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <figure class="hero-media" id="heroMedia" data-cursor="Portrait">
+      <img src="assets/img/portrait-4x5.webp" width="900" height="1125" alt="Portrait of Marcelino Turangan" fetchpriority="high">
+      <span class="hero-br" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+      <figcaption class="mono">Fig. 00 — IKN, East Kalimantan · 2026</figcaption>
+      <span class="hero-tag mono" aria-hidden="true"><i class="rec"></i>LIVE · 24/7 OPS</span>
+    </figure>
+
+    <aside class="hero-rail" aria-label="Live system readout">
+      <div class="rail-head mono">System readout</div>
+      <div class="rail-row"><span class="mono">Local · IKN</span><b class="mono" data-h="clock">--:--:--</b></div>
+      <div class="rail-row"><span class="mono">Uptime · muxoracle</span><b class="mono" data-h="uptime">--d</b></div>
+      <div class="rail-row"><span class="mono">Services</span><b class="mono" data-h="svc">10</b></div>
+      <div class="rail-big" data-h="big">99.86<span>%</span></div>
+      <div class="rail-row"><span class="mono">Probe health</span><b class="mono">Nominal</b></div>
+      <div class="hud-bars" id="hudBars" aria-hidden="true"></div>
+    </aside>
+  </div>
+
+  <div class="hero-foot">
+    <span class="mono hero-foot-l">Scroll to inspect <span class="arrow">↓</span></span>
+    <ul class="chips mono" aria-label="Focus areas">
+      <li class="chip">AI agents</li>
+      <li class="chip">PWA / Next.js</li>
+      <li class="chip">Linux &amp; cloud</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 02 / METRICS ============ -->
+<section class="metrics" aria-label="Practice in numbers">
+  <div class="wrap metrics-row">
+    <div class="metric">
+      <span class="num" data-to="6" data-suffix="+">6+</span>
+      <span class="lbl mono">Years in production Linux</span>
+    </div>
+    <div class="metric">
+      <span class="num" data-to="6">6</span>
+      <span class="lbl mono">Shipped products</span>
+    </div>
+    <div class="metric">
+      <span class="num" data-to="10">10</span>
+      <span class="lbl mono">Systemd daemons running</span>
+    </div>
+    <div class="metric">
+      <span class="num" data-to="18">18</span>
+      <span class="lbl mono">Automated cron watchdogs</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 / APPROACH ============ -->
+<section class="approach" id="approach">
+  <div class="wrap">
+    <p class="label mono"><span>01</span> The approach</p>
+    <div class="approach-grid">
+      <h2 class="fill-text" id="fillText">Most portfolios show a screenshot and call it a product. I work the other way around: understand the constraint, design the smallest system that survives it, then keep it running in production — because software nobody operates is just a demo.</h2>
+      <figure class="approach-img" data-cursor="Fig. 01">
+        <img src="assets/img/endeavour-neofetch.jpg" width="960" height="1280" alt="Terminal output of the EndeavourOS workstation running the daily toolchain" loading="lazy">
+        <figcaption class="mono">Fig. 01 — Daily driver, EndeavourOS · 2026</figcaption>
+      </figure>
+      <div class="approach-note">
+        <p>Self-taught on Arch-based Linux, now running a zero-trust mesh of cloud VMs, workstations and phones. Every project below is deployed, monitored and maintained by the same person who wrote it.</p>
+        <a class="link" href="#work">See the evidence <span aria-hidden="true">→</span></a>
+      </div>
+      <dl class="approach-facts">
+        <div><dt class="mono">Base</dt><dd>IKN, East Kalimantan<br>WITA / UTC+8</dd></div>
+        <div><dt class="mono">Mode</dt><dd>Remote-first<br>Async by default</dd></div>
+        <div><dt class="mono">Stack</dt><dd>TypeScript · Python<br>Next.js · Linux</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 / SELECTED WORKS ============ -->
+<section class="works" id="work">
+  <div class="wrap works-head">
+    <p class="label mono"><span>02</span> Selected works</p>
+    <h2 class="h2">Six builds, <em>one operator.</em></h2>
+    <div class="works-ctrl">
+      <p class="drag-hint mono"><span aria-hidden="true">←</span> Drag or scroll <span aria-hidden="true">→</span></p>
+      <div class="track-nav" aria-label="Work navigation">
+        <button class="track-btn" type="button" data-track-dir="-1" aria-label="Previous build">←</button>
+        <button class="track-btn" type="button" data-track-dir="1" aria-label="Next build">→</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="track-wrap">
+    <div class="track" id="track" tabindex="0" aria-label="Selected works, scroll horizontally">
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">01 / <span class="tag">AI &amp; AGENTS</span></span>
+          <span class="card-y mono">2026</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/hermes-cockpit-chat-dark.png" width="576" height="1280" alt="Hermes Cockpit mobile chat interface with streamed agent output" loading="lazy" class="fit-device">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>Hermes Cockpit</h3>
+        <p class="card-impact">Turns a headless AI agent into something you can actually drive from a phone — installable PWA, live token stream, zero external proxies.</p>
+        <footer class="card-foot">
+          <span class="mono">React Native Web · TypeScript · Node proxy</span>
+          <a class="link" href="https://github.com/Marcel-mux/hermes-cockpit" target="_blank" rel="noopener">Case study <span aria-hidden="true">↗</span></a>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">02 / <span class="tag">AI &amp; AGENTS</span></span>
+          <span class="card-y mono">2026</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>Antigravity Gateway</h3>
+        <p class="card-impact">A Python bridge that makes a CLI coding agent persistent, per-channel and searchable — remote engineering turns without a terminal babysitter.</p>
+        <footer class="card-foot">
+          <span class="mono">Python · discord.py · SQLite FTS5</span>
+          <a class="link" href="https://github.com/Marcel-mux/agy-discord-gateway" target="_blank" rel="noopener">Case study <span aria-hidden="true">↗</span></a>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">03 / <span class="tag">WEB PRODUCT</span></span>
+          <span class="card-y mono">2025</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/finpulse-charts.jpg" width="576" height="1280" alt="FinPulse net worth and cashflow charts" loading="lazy" class="fit-device">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>FinPulse</h3>
+        <p class="card-impact">Personal finance that survives real life: multi-account net worth, installments, and expense logging straight from a WhatsApp message.</p>
+        <footer class="card-foot">
+          <span class="mono">Next.js 14 · Prisma · Turso · Gemini</span>
+          <a class="link" href="https://f-in-pulse-project.vercel.app" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span></a>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">04 / <span class="tag">OPS TOOLING</span></span>
+          <span class="card-y mono">2026</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>Antigravity Guard</h3>
+        <p class="card-impact">A watchdog that catches expired OAuth sessions before users do — 22 LLM routes across seven providers, zero manual restarts.</p>
+        <footer class="card-foot">
+          <span class="mono">Python · systemd · OAuth lifecycle</span>
+          <a class="link" href="https://github.com/Marcel-mux/antigravity-guard-9router" target="_blank" rel="noopener">Case study <span aria-hidden="true">↗</span></a>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">05 / <span class="tag">MULTI-AGENT</span></span>
+          <span class="card-y mono">2026</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/whatsapp-cobra.jpg" width="576" height="1280" alt="WhatsApp multi-bot conversation orchestration" loading="lazy" class="fit-device">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>WA &amp; TG Agents</h3>
+        <p class="card-impact">Two personas, one shared group, no infinite reply loops. Multi-agent chat wired to a self-hosted LLM router with vision, voice and search.</p>
+        <footer class="card-foot">
+          <span class="mono">Node.js · Baileys · 9Router</span>
+          <a class="link" href="https://github.com/Marcel-mux" target="_blank" rel="noopener">Overview <span aria-hidden="true">↗</span></a>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-top">
+          <span class="card-n mono">06 / <span class="tag">INFRASTRUCTURE</span></span>
+          <span class="card-y mono">2026</span>
+        </header>
+        <div class="card-media" data-cursor="Open">
+          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy">
+          <span class="card-scan" aria-hidden="true"></span>
+        </div>
+        <h3>Tailscale Fleet</h3>
+        <p class="card-impact">Six machines, one private mesh, no exposed admin ports — the quiet backbone every other project on this page runs on.</p>
+        <footer class="card-foot">
+          <span class="mono">Oracle ARM64 · Ubuntu · Tailscale</span>
+          <a class="link" href="#log">Read the log <span aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+    </div>
+  </div>
+  <div class="track-rail" aria-hidden="true"><span id="trackRail"></span></div>
+</section>
+
+<!-- ============ 05 / PROCESS ============ -->
+<section class="process" id="process">
+  <div class="wrap process-inner">
+    <div class="process-copy">
+      <p class="label mono"><span>03</span> How I work</p>
+      <h2 class="h2">Four steps.<br><em>Nothing guessed.</em></h2>
+      <ol class="steps" id="steps">
+        <li class="step is-on">
+          <span class="step-n mono">01</span>
+          <div><h3>Discover</h3><p>Map the real constraint — who operates it, what breaks first, what the budget of attention actually is.</p></div>
+        </li>
+        <li class="step">
+          <span class="step-n mono">02</span>
+          <div><h3>Architect</h3><p>Design the smallest system that holds: data model, failure modes, deploy path, and what gets monitored.</p></div>
+        </li>
+        <li class="step">
+          <span class="step-n mono">03</span>
+          <div><h3>Build</h3><p>Write code that a stranger can read in six months. Ship in thin slices, verify on the real target device.</p></div>
+        </li>
+        <li class="step">
+          <span class="step-n mono">04</span>
+          <div><h3>Operate &amp; iterate</h3><p>Hand over running software: uptime checks, alerts, backups, and a written log of every decision.</p></div>
+        </li>
+      </ol>
+      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    </div>
+    <div class="process-media" id="processMedia">
+      <figure class="is-on"><img src="assets/img/antigravity-gateway-cli.png" width="900" height="900" alt="Remote CLI session executing an agent turn" loading="lazy"><figcaption class="mono">01 — Remote agent session, 04:12 WITA</figcaption></figure>
+      <figure><img src="assets/img/system-architecture.png" width="1680" height="1160" alt="Routing architecture diagram" loading="lazy"><figcaption class="mono">02 — Routing &amp; failover topology</figcaption></figure>
+      <figure><img src="assets/img/hermes-cockpit-settings-dark.png" width="576" height="1280" alt="Profile and gateway settings screen" loading="lazy"><figcaption class="mono">03 — Gateway configuration, build 214</figcaption></figure>
+      <figure><img src="assets/img/telegram-agents.jpg" width="576" height="1280" alt="Telegram forum topics running agent workloads" loading="lazy"><figcaption class="mono">04 — Production topics, 24/7 uptime</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 / EXPERIENCE LOG ============ -->
+<section class="log" id="log">
+  <div class="wrap">
+    <div class="log-head">
+      <p class="label mono"><span>04</span> The log</p>
+      <h2 class="h2">Where the <em>hours</em> went.</h2>
+      <p class="log-note mono">Last sync <b data-h="sync">--</b><br>WITA / UTC+8, no outsourcing</p>
+    </div>
+
+    <div class="table" role="table" aria-label="Career and technical log">
+      <div class="tr th mono" role="row">
+        <span role="columnheader">Year</span>
+        <span role="columnheader">Role &amp; company</span>
+        <span role="columnheader">Key deliverable / focus</span>
+        <span role="columnheader">Stack</span>
+      </div>
+      <div class="tr is-live-row" role="row">
+        <span class="td-y mono" role="cell">2023 — now</span>
+        <span class="td-role" role="cell"><b>Independent AI systems builder</b><i>Self-employed · open source</i></span>
+        <span role="cell">Agent gateways, full-stack PWAs and the ARM64 fleet that runs them; six public repositories maintained end to end.</span>
+        <span class="td-stack mono" role="cell">TypeScript · Python · systemd</span>
+      </div>
+      <div class="tr" role="row">
+        <span class="td-y mono" role="cell">2023 — now</span>
+        <span class="td-role" role="cell"><b>Solo café operations</b><i>Independent · IKN ring area</i></span>
+        <span role="cell">Full daily ownership of a café shift: restock, production, QA and service under solo pressure — the discipline that carries into incident response.</span>
+        <span class="td-stack mono" role="cell">Ops · inventory · QA</span>
+      </div>
+      <div class="tr" role="row">
+        <span class="td-y mono" role="cell">2026</span>
+        <span class="td-role" role="cell"><b>Hermes Cockpit</b><i>Open source · Marcel-mux</i></span>
+        <span role="cell">Mobile-first PWA client for a headless agent runtime, with a zero-dependency Brotli/WS proxy deployed behind a private mesh.</span>
+        <span class="td-stack mono" role="cell">Expo Web · Node · Docker</span>
+      </div>
+      <div class="tr" role="row">
+        <span class="td-y mono" role="cell">2025</span>
+        <span class="td-role" role="cell"><b>FinPulse</b><i>Personal product · Vercel</i></span>
+        <span role="cell">Multi-account finance platform with analytics, three export formats and an AI WhatsApp capture bot; live in production.</span>
+        <span class="td-stack mono" role="cell">Next.js · Prisma · Turso</span>
+      </div>
+      <div class="tr" role="row">
+        <span class="td-y mono" role="cell">2020 — 2023</span>
+        <span class="td-role" role="cell"><b>Self-taught Linux &amp; web</b><i>Arch-based desktops → servers</i></span>
+        <span role="cell">Daily-driver Linux, self-hosted services and the first automation scripts; the foundation for everything above.</span>
+        <span class="td-stack mono" role="cell">EndeavourOS · Bash · Docker</span>
+      </div>
+      <div class="tr" role="row">
+        <span class="td-y mono" role="cell">—</span>
+        <span class="td-role" role="cell"><b>Politeknik Negeri Manado</b><i>North Sulawesi</i></span>
+        <span role="cell">Diploma background; English at technical working proficiency, Indonesian native.</span>
+        <span class="td-stack mono" role="cell">Education</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 / SERVICES ============ -->
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="services-head">
+      <p class="label mono"><span>05</span> Collaboration</p>
+      <h2 class="h2">Three ways in.<br><em>No retainer theatre.</em></h2>
+    </div>
+    <div class="tiers">
+      <article class="tier">
+        <span class="mono tier-tag">Advisory / audit</span>
+        <p class="tier-sub">A second pair of eyes on architecture, agent reliability or UI craft — delivered as a written report, not vibes.</p>
+        <ul>
+          <li>System &amp; infra review</li>
+          <li>Agent reliability audit</li>
+          <li>Performance pass on an existing app</li>
+          <li>Async, 3–5 day turnaround</li>
+        </ul>
+        <a class="btn btn-line" href="#contact">Request an audit <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="tier tier-feature">
+        <span class="mono tier-tag">Project · most common</span>
+        <p class="tier-sub">From a blank repo to a deployed product you can operate: scoped in writing, built in slices, handed over running.</p>
+        <ul>
+          <li>Full-stack web app / PWA</li>
+          <li>AI agent &amp; gateway integration</li>
+          <li>Self-hosted deploy + monitoring</li>
+          <li>Fixed scope, weekly demos</li>
+        </ul>
+        <a class="btn btn-dark" href="#contact">Start a project <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="tier">
+        <span class="mono tier-tag">Full-time / retainer</span>
+        <p class="tier-sub">Embedded in your team as the person who owns the systems nobody else wants to touch.</p>
+        <ul>
+          <li>Platform / infrastructure ownership</li>
+          <li>AI tooling inside a product team</li>
+          <li>On-call &amp; incident response</li>
+          <li>Remote, WITA overlap with EU/APAC</li>
+        </ul>
+        <a class="btn btn-line" href="#contact">Talk availability <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 / CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap contact-inner">
+    <p class="label mono"><span>06</span> Direct inquiry</p>
+    <h2 class="contact-title">Got a system that <em>needs to hold?</em></h2>
+    <p class="contact-sub">Send the constraint, not the pitch. If it's a fit I'll reply within two working days with a scope and a price; if it isn't, I'll say so and point you somewhere better.</p>
+
+    <form class="contact-form" id="contactForm" novalidate>
+      <label class="field">
+        <span class="mono">Name</span>
+        <input type="text" name="name" autocomplete="name" placeholder="Who's asking" required>
+      </label>
+      <label class="field">
+        <span class="mono">Email</span>
+        <input type="email" name="email" autocomplete="email" placeholder="you@domain.com" required>
+      </label>
+      <label class="field field-wide">
+        <span class="mono">Brief / project idea</span>
+        <input type="text" name="brief" placeholder="What breaks, what ships, when" required>
+      </label>
+      <button class="btn btn-accent" type="submit" data-magnetic data-cursor="Send">Send inquiry <span aria-hidden="true">→</span></button>
+      <p class="form-err mono" id="formErr" role="alert" hidden></p>
+      <p class="form-ok mono" id="formOk" hidden>Message queued — mail client opening. Direct line: marcelturangan2@gmail.com</p>
+    </form>
+
+    <div class="contact-meta">
+      <a class="contact-mail" href="mailto:marcelturangan2@gmail.com">marcelturangan2@gmail.com</a>
+      <span class="mono">IKN, East Kalimantan · <b data-h="clock2">--:--</b> WITA</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="ticker" aria-hidden="true"><div class="ticker-track mono" id="tickerTrack"></div></div>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <p class="foot-mark">Marcelino<br>Turangan<span class="dot">.</span></p>
+      <p class="mono">AI systems · web engineering · Linux ops</p>
+    </div>
+    <div class="foot-col">
+      <p class="mono foot-h">Index</p>
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#log">Experience</a>
+      <a href="#services">Services</a>
+    </div>
+    <div class="foot-col">
+      <p class="mono foot-h">Elsewhere</p>
+      <a href="https://github.com/Marcel-mux" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://threads.net/@marcelt_0" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="mailto:marcelturangan2@gmail.com">Email ↗</a>
+      <a href="assets/Marcelino-Turangan-CV.pdf" target="_blank" rel="noopener">Résumé (PDF) ↗</a>
+    </div>
+    <div class="foot-col">
+      <p class="mono foot-h">Status</p>
+      <p class="foot-status"><i aria-hidden="true"></i>All systems nominal</p>
+      <p class="mono">muxoracle · Oracle ARM64<br>10 services · 18 cronjobs</p>
+    </div>
+  </div>
+  <div class="foot-mark-big" aria-hidden="true"><span>MARCELINO</span></div>
+  <div class="wrap foot-legal mono">
+    <span>© 2026 Marcelino M. Turangan</span>
+    <span>Built by hand · no template</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/vendor/lenis.min.js" defer></script>
+<script src="scripts/site.js" defer></script>
+<script src="scripts/living.js" defer></script>
+</body>
+</html>

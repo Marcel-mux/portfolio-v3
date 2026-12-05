@@ -1,0 +1,559 @@
+/* ============================================================
+   site.js — behaviour. Lenis + ScrollTrigger + GSAP.
+   Every motion path degrades to a static, readable layout.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+
+  /* ---------------------------------------------------------
+     nav: menu, mobile, anchors, active section
+     --------------------------------------------------------- */
+  let lenis = null;
+  const nav = $('#nav');
+  const menuBtn = $('#menuBtn');
+  const menu = $('#menu');
+
+  function setMenu(open) {
+    root.classList.toggle('menu-open', open);
+    if (menuBtn) {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    if (menu) menu.setAttribute('aria-hidden', String(!open));
+    if (lenis) open ? lenis.stop() : lenis.start();
+  }
+  if (menuBtn) menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false);
+  });
+
+  // anchors
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (!id || id.length < 2) return;
+    const t = document.querySelector(id);
+    if (!t) return;
+    e.preventDefault();
+    setMenu(false);
+    if (lenis) { lenis.start(); lenis.scrollTo(t, { offset: 0, duration: 1.3 }); }
+    else t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  }));
+
+  // active link by section
+  const navLinks = $$('.nav-links a');
+  const sections = navLinks
+    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const nio = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id));
+      });
+    }, { rootMargin: '-40% 0px -50% 0px' });
+    sections.forEach(s => nio.observe(s));
+  }
+
+  /* ---------------------------------------------------------
+     contact form -> mailto handoff (no backend)
+     --------------------------------------------------------- */
+  const form = $('#contactForm');
+  const okMsg = $('#formOk');
+  const errMsg = $('#formErr');
+  if (form) {
+    $$('input', form).forEach(inp => inp.addEventListener('input', () => {
+      inp.closest('.field')?.classList.remove('is-error');
+      if (errMsg) errMsg.hidden = true;
+    }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const brief = String(data.get('brief') || '').trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const checks = [
+        ['name', !!name, 'Fill in your name.'],
+        ['email', emailValid, 'Enter a valid email address.'],
+        ['brief', !!brief, 'Add a short brief or project idea.']
+      ];
+      let firstBad = null, firstMsg = '';
+      checks.forEach(([k, ok, msg]) => {
+        const f = form.elements[k];
+        if (!f) return;
+        f.closest('.field')?.classList.toggle('is-error', !ok);
+        if (!ok && !firstBad) { firstBad = f; firstMsg = msg; }
+      });
+      if (firstBad) {
+        if (errMsg) { errMsg.textContent = firstMsg; errMsg.hidden = false; }
+        if (okMsg) okMsg.hidden = true;
+        firstBad.focus();
+        return;
+      }
+      if (errMsg) errMsg.hidden = true;
+      const subject = `Project inquiry — ${name}`;
+      const body = `Name: ${name}\nEmail: ${email}\n\n${brief}`;
+      if (okMsg) okMsg.hidden = false;
+      window.location.href = `mailto:marcelturangan2@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  /* ---------------------------------------------------------
+     works track helpers (works natively on mobile + pinned on desktop)
+     --------------------------------------------------------- */
+  const track = $('#track');
+  const rail = $('#trackRail');
+  const cards = track ? $$('.card', track) : [];
+  const navBtns = $$('.track-btn');
+  let pinnedWorksST = null;
+
+  function setRailProgress(progress, visibleRatio) {
+    if (!rail) return;
+    const w = Math.max(0.12, Math.min(1, visibleRatio || (1 / Math.max(1, cards.length))));
+    const clamped = Math.max(0, Math.min(1, progress));
+    rail.style.width = (w * 100) + '%';
+    rail.style.transform = `translateX(${clamped * (100 / w - 100)}%)`;
+  }
+
+  function highlightActiveCard(progress) {
+    if (!cards.length) return;
+    const idx = Math.min(cards.length - 1, Math.max(0, Math.round(progress * (cards.length - 1))));
+    cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+    navBtns.forEach(btn => {
+      const dir = Number(btn.dataset.trackDir);
+      btn.disabled = (dir < 0 && progress <= 0.02) || (dir > 0 && progress >= 0.98);
+    });
+  }
+
+  if (track) {
+    const syncNativeRail = () => {
+      if (pinnedWorksST && pinnedWorksST.isActive) return;
+      if (matchMedia('(min-width: 901px)').matches && pinnedWorksST) return;
+      const max = track.scrollWidth - track.clientWidth;
+      const p = max > 0 ? track.scrollLeft / max : 0;
+      const w = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+      setRailProgress(p, w);
+      highlightActiveCard(p);
+    };
+
+    let down = false, startX = 0, startLeft = 0, startWinY = 0, moved = 0;
+
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      down = true; moved = 0;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+      startWinY = window.scrollY;
+      track.classList.add('is-dragging');
+      track.setPointerCapture(e.pointerId);
+    });
+
+    track.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (pinnedWorksST && matchMedia('(min-width: 901px)').matches) {
+        const targetY = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, startWinY - dx * 1.15));
+        window.scrollTo(0, targetY);
+      } else {
+        track.scrollLeft = startLeft - dx;
+      }
+    });
+
+    const endDrag = () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-dragging');
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+    function stepTrack(dir) {
+      if (pinnedWorksST && matchMedia('(min-width: 901px)').matches) {
+        const span = pinnedWorksST.end - pinnedWorksST.start;
+        const step = span / Math.max(1, cards.length - 1);
+        const target = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, window.scrollY + dir * step));
+        if (lenis) lenis.scrollTo(target, { duration: 0.7 });
+        else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
+      } else {
+        const card = cards[0];
+        const step = card ? card.getBoundingClientRect().width + 20 : 320;
+        track.scrollBy({ left: dir * step, behavior: RM ? 'auto' : 'smooth' });
+      }
+    }
+
+    navBtns.forEach(btn => btn.addEventListener('click', () => stepTrack(Number(btn.dataset.trackDir) || 1)));
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { stepTrack(1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { stepTrack(-1); e.preventDefault(); }
+    });
+
+    track.addEventListener('scroll', syncNativeRail, { passive: true });
+    addEventListener('resize', syncNativeRail);
+    syncNativeRail();
+  }
+
+  /* ---------------------------------------------------------
+     process interactive sync (works on mobile + desktop clicks)
+     --------------------------------------------------------- */
+  const steps = $$('#steps .step');
+  const figs = $$('#processMedia figure');
+  const bar = $('#progressBar');
+  const processMedia = $('#processMedia');
+  let pinnedProcessST = null;
+
+  function setActiveStep(idx) {
+    const safeIdx = Math.max(0, Math.min(steps.length - 1, idx));
+    steps.forEach((st, i) => st.classList.toggle('is-on', i === safeIdx));
+    figs.forEach((f, i) => f.classList.toggle('is-on', i === safeIdx));
+    if (bar && (!pinnedProcessST || !matchMedia('(min-width: 901px)').matches)) {
+      bar.style.transform = `scaleX(${(safeIdx + 1) / steps.length})`;
+    }
+  }
+
+  if (steps.length && figs.length) {
+    steps.forEach((st, i) => {
+      st.addEventListener('click', () => {
+        if (pinnedProcessST && matchMedia('(min-width: 901px)').matches) {
+          const span = pinnedProcessST.end - pinnedProcessST.start;
+          const target = pinnedProcessST.start + ((i + 0.15) / steps.length) * span;
+          if (lenis) lenis.scrollTo(target, { duration: 0.8 });
+          else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
+        } else {
+          setActiveStep(i);
+          if (processMedia && figs[i]) {
+            const left = figs[i].offsetLeft - (processMedia.clientWidth - figs[i].clientWidth) / 2;
+            processMedia.scrollTo({ left: Math.max(0, left), behavior: RM ? 'auto' : 'smooth' });
+          }
+        }
+      });
+    });
+
+    // mobile: sync horizontal swipe in #processMedia back to active .step
+    if (processMedia) {
+      let pmTimer = 0;
+      processMedia.addEventListener('scroll', () => {
+        if (matchMedia('(min-width: 901px)').matches) return;
+        clearTimeout(pmTimer);
+        pmTimer = setTimeout(() => {
+          const center = processMedia.scrollLeft + processMedia.clientWidth / 2;
+          let best = 0, minDist = Infinity;
+          figs.forEach((f, i) => {
+            const fc = f.offsetLeft + f.clientWidth / 2;
+            const d = Math.abs(fc - center);
+            if (d < minDist) { minDist = d; best = i; }
+          });
+          setActiveStep(best);
+        }, 60);
+      }, { passive: true });
+    }
+
+    // mobile: highlight step currently reading in viewport
+    if ('IntersectionObserver' in window) {
+      const stepIO = new IntersectionObserver(entries => {
+        if (matchMedia('(min-width: 901px)').matches && pinnedProcessST) return;
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const idx = steps.indexOf(en.target);
+          if (idx >= 0) setActiveStep(idx);
+        });
+      }, { rootMargin: '-38% 0px -46% 0px', threshold: 0.1 });
+      steps.forEach(s => stepIO.observe(s));
+    }
+  }
+
+  if (RM) return;
+
+  /* ---------------------------------------------------------
+     paper film grain (1/3 res, every 4th frame, pauses only when tab hidden)
+     --------------------------------------------------------- */
+  const gc = $('#grain');
+  if (gc) {
+    const ctx = gc.getContext('2d');
+    if (ctx) {
+      let img = null, frame = 0;
+      const size = () => {
+        gc.width = Math.max(2, Math.ceil(innerWidth / 3));
+        gc.height = Math.max(2, Math.ceil(innerHeight / 3));
+        img = null;
+      };
+      size();
+      addEventListener('resize', size);
+      (function grainLoop() {
+        requestAnimationFrame(grainLoop);
+        if (document.hidden) return;
+        if (frame++ % 4 !== 0) return;
+        if (!img || img.width !== gc.width || img.height !== gc.height) {
+          img = ctx.createImageData(gc.width, gc.height);
+        }
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = Math.random() * 255;
+          d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      })();
+    }
+  }
+
+  /* ---------------------------------------------------------
+     custom cursor + magnetic (desktop fine pointers)
+     --------------------------------------------------------- */
+  if (FINE && typeof window.gsap !== 'undefined') {
+    const c = $('#cursor');
+    const label = $('#cursorLabel');
+    if (c) {
+      root.classList.add('has-cursor');
+      const qx = gsap.quickTo(c, 'x', { duration: 0.4, ease: 'power3.out' });
+      const qy = gsap.quickTo(c, 'y', { duration: 0.4, ease: 'power3.out' });
+      addEventListener('pointermove', e => {
+        c.classList.add('is-on');
+        qx(e.clientX); qy(e.clientY);
+      }, { passive: true });
+
+      const sel = 'a,button,input,[data-cursor]';
+      document.addEventListener('pointerover', e => {
+        const el = e.target.closest(sel);
+        if (!el) return;
+        const media = el.matches('[data-cursor]:not(a):not(button):not(input)');
+        if (label) label.textContent = el.dataset.cursor || '';
+        c.classList.toggle('is-media', media && !!el.dataset.cursor);
+        c.classList.toggle('is-hover', !(media && el.dataset.cursor));
+      });
+      document.addEventListener('pointerout', e => {
+        const el = e.target.closest(sel);
+        if (!el) return;
+        const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(sel);
+        if (to === el) return;
+        c.classList.remove('is-hover', 'is-media');
+      });
+    }
+    $$('[data-magnetic]').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        gsap.to(el, {
+          x: (e.clientX - r.left - r.width / 2) * 0.24,
+          y: (e.clientY - r.top - r.height / 2) * 0.3,
+          duration: 0.6, ease: 'power3.out'
+        });
+      });
+      el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1,.45)' }));
+    });
+  }
+
+  if (!hasGsap) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+  root.classList.add('pin');
+
+  /* ---------------------------------------------------------
+     Lenis smooth scroll
+     --------------------------------------------------------- */
+  if (window.Lenis) {
+    lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ---------------------------------------------------------
+     nav hide/show
+     --------------------------------------------------------- */
+  let lastY = 0;
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: s => {
+      const y = s.scroll();
+      if (nav) {
+        nav.classList.toggle('is-scrolled', y > 40);
+        if (!root.classList.contains('menu-open')) {
+          if (y > lastY + 4 && y > 300) nav.classList.add('nav-hide');
+          else if (y < lastY - 4) nav.classList.remove('nav-hide');
+        }
+      }
+      lastY = y;
+    }
+  });
+
+  /* ---------------------------------------------------------
+     intro choreography
+     --------------------------------------------------------- */
+  gsap.set('.hl-inner', { yPercent: 112 });
+  gsap.set('.hero-sub, .hero-cta, .chip, .kicker, .hero-media, .hero-foot, .hero-rail', { autoAlpha: 0, y: 18 });
+  gsap.set('.hero-br b', { scale: 1.35, autoAlpha: 0 });
+  gsap.set('.nav', { autoAlpha: 0 });
+
+  gsap.timeline({ delay: 0.08, defaults: { ease: 'expo.out' } })
+    .to('.nav', { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0)
+    .to('.kicker', { autoAlpha: 1, y: 0, duration: 0.7 }, 0.12)
+    .to('.hl-inner', { yPercent: 0, duration: 1.05, stagger: 0.09 }, 0.06)
+    .to('.hero-sub, .hero-cta', { autoAlpha: 1, y: 0, duration: 0.85, stagger: 0.08 }, 0.42)
+    .to('.hero-media', { autoAlpha: 1, y: 0, duration: 1.0 }, 0.48)
+    .to('.hero-br b', { scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.04 }, 0.62)
+    .to('.hero-rail', { autoAlpha: 1, y: 0, duration: 0.9 }, 0.56)
+    .to('.chip', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06 }, 0.62)
+    .to('.hero-foot', { autoAlpha: 1, y: 0, duration: 0.8 }, 0.68);
+
+  /* ---------------------------------------------------------
+     hero: pinned transition on desktop, subtle parallax on mobile
+     --------------------------------------------------------- */
+  const hero = $('.hero');
+  const heroMediaImg = $('.hero-media img');
+  const hudPlate = $('.hud-plate');
+
+  ScrollTrigger.matchMedia({
+    '(min-width: 901px)': function () {
+      const heroTL = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero, start: 'top top', end: '+=85%',
+          pin: true, scrub: true, anticipatePin: 1
+        }
+      });
+      heroTL
+        .to('.hero-copy', { yPercent: -26, autoAlpha: 0, duration: 0.65, ease: 'none' }, 0)
+        .to('.hero-rail', { y: 24, autoAlpha: 0, duration: 0.55, ease: 'none' }, 0)
+        .to('.hero-foot', { yPercent: 24, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
+        .to('.hero-media', { scale: 1.05, duration: 1, ease: 'none' }, 0)
+        .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0);
+    },
+    '(max-width: 900px)': function () {
+      if (heroMediaImg) {
+        gsap.fromTo(heroMediaImg, { yPercent: -4, scale: 1.04 }, {
+          yPercent: 4, scale: 1.08, ease: 'none',
+          scrollTrigger: { trigger: '.hero-media', start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+      }
+    }
+  });
+
+  // subtle pointer parallax on portrait & HUD dial (desktop fine pointer)
+  if (FINE && hero && heroMediaImg) {
+    const qmx = gsap.quickTo(heroMediaImg, 'x', { duration: 1.4, ease: 'power3.out' });
+    const qmy = gsap.quickTo(heroMediaImg, 'y', { duration: 1.4, ease: 'power3.out' });
+    const qpx = hudPlate ? gsap.quickTo(hudPlate, 'x', { duration: 1.8, ease: 'power3.out' }) : null;
+    const qpy = hudPlate ? gsap.quickTo(hudPlate, 'y', { duration: 1.8, ease: 'power3.out' }) : null;
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      qmx(nx * -12);
+      qmy(ny * -8);
+      if (qpx) qpx(nx * 18);
+      if (qpy) qpy(ny * 12);
+    }, { passive: true });
+  }
+
+  /* ---------------------------------------------------------
+     metrics count-up
+     --------------------------------------------------------- */
+  $$('.num').forEach(el => {
+    const to = +el.dataset.to;
+    const suffix = el.dataset.suffix || '';
+    const o = { v: 0 };
+    ScrollTrigger.create({
+      trigger: el, start: 'top 90%', once: true,
+      onEnter: () => gsap.to(o, {
+        v: to, duration: 1.05, ease: 'power3.out',
+        onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('en-GB') + (Math.round(o.v) === to ? suffix : ''); },
+        onComplete: () => { el.textContent = to.toLocaleString('en-GB') + suffix; }
+      })
+    });
+  });
+
+  /* ---------------------------------------------------------
+     approach: word-by-word scrub fill + image scroll parallax
+     --------------------------------------------------------- */
+  const ft = $('#fillText');
+  if (ft) {
+    const words = ft.textContent.trim().split(/\s+/);
+    ft.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
+    gsap.timeline({ scrollTrigger: { trigger: ft, start: 'top 84%', end: 'bottom 48%', scrub: 0.35 } })
+      .to($$('.w', ft), { color: '#161614', stagger: 0.1, ease: 'none' });
+  }
+
+  const approachImg = $('.approach-img img');
+  if (approachImg) {
+    gsap.fromTo(approachImg, { yPercent: -6 }, {
+      yPercent: 6, ease: 'none',
+      scrollTrigger: { trigger: '.approach-img', start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     works: pinned horizontal scroll gallery (desktop) + entrance
+     --------------------------------------------------------- */
+  if (track) {
+    ScrollTrigger.matchMedia({
+      '(min-width: 901px)': function () {
+        const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+        const tween = gsap.to(track, {
+          x: () => -dist(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.works',
+            start: 'top top',
+            end: () => '+=' + Math.max(480, dist()),
+            pin: true,
+            scrub: 0.4,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: self => {
+              const d = dist();
+              const ratio = d > 0 ? innerWidth / (d + innerWidth) : 1;
+              setRailProgress(self.progress, ratio);
+              highlightActiveCard(self.progress);
+            }
+          }
+        });
+        pinnedWorksST = tween.scrollTrigger;
+        return () => { pinnedWorksST = null; };
+      }
+    });
+
+    gsap.fromTo('.card', { y: 24 }, {
+      y: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out',
+      scrollTrigger: { trigger: '.works', start: 'top 78%', once: true }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     process: pinned four-step story (desktop)
+     --------------------------------------------------------- */
+  if (steps.length && figs.length) {
+    ScrollTrigger.matchMedia({
+      '(min-width: 901px)': function () {
+        pinnedProcessST = ScrollTrigger.create({
+          trigger: '.process', start: 'top top', end: '+=280%',
+          pin: true, scrub: true, anticipatePin: 1,
+          onUpdate: s => {
+            const idx = Math.min(steps.length - 1, Math.floor(s.progress * steps.length));
+            setActiveStep(idx);
+            if (bar) bar.style.transform = `scaleX(${Math.max(0.05, s.progress)})`;
+          }
+        });
+        return () => { pinnedProcessST = null; };
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     contact title reveal (sole owner of .contact-title motion)
+     --------------------------------------------------------- */
+  gsap.from('.contact-title', {
+    yPercent: 14, autoAlpha: 0, duration: 1.1, ease: 'expo.out',
+    scrollTrigger: { trigger: '.contact', start: 'top 84%', once: true }
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+  addEventListener('load', () => ScrollTrigger.refresh());
+})();
