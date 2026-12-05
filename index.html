@@ -244,8 +244,9 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Hermes Cockpit preview">
-          <img src="assets/img/hermes-cockpit-chat-dark.png" width="576" height="1280" alt="Hermes Cockpit mobile chat interface with streamed agent output" loading="lazy" decoding="async" class="fit-device">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-01-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="Hermes Cockpit desktop sidebar and mobile PWA animated showcase">
+            <source src="assets/video/work-01.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>Hermes Cockpit</h3>
         <p class="card-impact">Turns a headless AI agent into something you can actually drive from a phone — installable PWA, live token stream, zero external proxies.</p>
@@ -261,8 +262,9 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Antigravity Gateway preview">
-          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy" decoding="async" class="fit-diagram">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-02-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="Antigravity Gateway desktop Discord bridge and mobile usage animated showcase">
+            <source src="assets/video/work-02.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>Antigravity Gateway</h3>
         <p class="card-impact">A Python bridge that makes a CLI coding agent persistent, per-channel and searchable — remote engineering turns without a terminal babysitter.</p>
@@ -278,8 +280,9 @@
           <span class="card-y mono">2025</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect FinPulse preview">
-          <img src="assets/img/finpulse-charts.jpg" width="576" height="1280" alt="FinPulse net worth and cashflow charts" loading="lazy" decoding="async" class="fit-device">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-03-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="FinPulse desktop net worth dashboard and mobile analytics animated showcase">
+            <source src="assets/video/work-03.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>FinPulse</h3>
         <p class="card-impact">Personal finance that survives real life: multi-account net worth, installments, and expense logging straight from a WhatsApp message.</p>
@@ -295,8 +298,9 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Antigravity Guard preview">
-          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy" decoding="async" class="fit-diagram">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-04-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="Antigravity Guard 9Router failover pipeline and mobile quota tracker animated showcase">
+            <source src="assets/video/work-04.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>Antigravity Guard</h3>
         <p class="card-impact">A watchdog that catches expired OAuth sessions before users do — 22 LLM routes across seven providers, zero manual restarts.</p>
@@ -312,8 +316,9 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect WA and TG Agents preview">
-          <img src="assets/img/whatsapp-cobra.jpg" width="576" height="1280" alt="WhatsApp multi-bot conversation orchestration" loading="lazy" decoding="async" class="fit-device">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-05-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="WhatsApp and Telegram multi-persona orchestrator and mobile threads animated showcase">
+            <source src="assets/video/work-05.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>WA &amp; TG Agents</h3>
         <p class="card-impact">Two personas, one shared group, no infinite reply loops. Multi-agent chat wired to a self-hosted LLM router with vision, voice and search.</p>
@@ -329,8 +334,9 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Tailscale Fleet preview">
-          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy" decoding="async" class="fit-diagram">
-          <span class="card-scan" aria-hidden="true"></span>
+          <video class="card-video" poster="assets/video/work-06-poster.webp" muted loop playsinline preload="none" width="1280" height="880" aria-label="Tailscale Fleet mesh topology and mobile node monitor animated showcase">
+            <source src="assets/video/work-06.mp4" type="video/mp4">
+          </video>
         </div>
         <h3>Tailscale Fleet</h3>
         <p class="card-impact">Six machines, one private mesh, no exposed admin ports — the quiet backbone every other project on this page runs on.</p>
@@ -807,7 +813,8 @@
       <button class="lb-close mono" id="lbClose" type="button" aria-label="Close project preview" data-lb-close>Close ×</button>
     </header>
     <div class="lb-stage">
-      <img id="lbImg" src="" alt="">
+      <video id="lbVideo" controls muted loop playsinline preload="metadata" hidden></video>
+      <img id="lbImg" src="" alt="" hidden>
     </div>
     <div class="lb-body">
       <div class="lb-info">

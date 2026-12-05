@@ -216,10 +216,47 @@
   }
 
   /* ---------------------------------------------------------
-     works lightbox inspector (fixes false affordance on .card-media)
+     works studio video playback + lightbox inspector
      --------------------------------------------------------- */
+  const cardVideos = $$('.card-video');
+  const visibleCardVideos = new Set();
+
+  function syncCardVideos() {
+    if (!cardVideos.length) return;
+    const lbOpen = root.classList.contains('lb-open');
+    const pausedGlobally = RM || document.hidden || lbOpen;
+    cardVideos.forEach(vid => {
+      if (!pausedGlobally && visibleCardVideos.has(vid)) {
+        if (vid.paused) {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else if (!vid.paused) {
+        vid.pause();
+      }
+    });
+  }
+
+  if (cardVideos.length) {
+    if ('IntersectionObserver' in window) {
+      const vio = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) visibleCardVideos.add(en.target);
+          else visibleCardVideos.delete(en.target);
+        });
+        syncCardVideos();
+      }, { threshold: 0.08, rootMargin: '140px 80px' });
+      cardVideos.forEach(vid => vio.observe(vid));
+    } else {
+      cardVideos.forEach(vid => visibleCardVideos.add(vid));
+      syncCardVideos();
+    }
+    document.addEventListener('visibilitychange', syncCardVideos);
+  }
+
   const lb = $('#lightbox');
   const lbImg = $('#lbImg');
+  const lbVideo = $('#lbVideo');
   const lbMeta = $('#lbMeta');
   const lbTitle = $('#lbTitle');
   const lbDesc = $('#lbDesc');
@@ -230,6 +267,7 @@
 
   function openLightbox(card, triggerEl) {
     if (!lb || !card) return;
+    const vid = $('video', card);
     const img = $('img', card);
     const title = $('h3', card);
     const desc = $('.card-impact', card);
@@ -239,7 +277,34 @@
     const link = $('.card-foot .link', card);
 
     lastTrigger = triggerEl || card;
-    if (lbImg && img) {
+    if (vid && lbVideo) {
+      const srcEl = $('source', vid);
+      const videoUrl = (srcEl && srcEl.getAttribute('src')) || vid.currentSrc || vid.getAttribute('src') || '';
+      if (lbImg) {
+        lbImg.hidden = true;
+        lbImg.removeAttribute('src');
+      }
+      lbVideo.hidden = false;
+      lbVideo.poster = vid.getAttribute('poster') || '';
+      lbVideo.src = videoUrl;
+      lbVideo.setAttribute('aria-label', vid.getAttribute('aria-label') || '');
+      const resumeAt = Number.isFinite(vid.currentTime) ? vid.currentTime : 0;
+      const playLb = () => {
+        if (resumeAt > 0.1 && resumeAt < (lbVideo.duration || 6)) {
+          try { lbVideo.currentTime = resumeAt; } catch (_) {}
+        }
+        const p = lbVideo.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      };
+      if (lbVideo.readyState >= 1) playLb();
+      else lbVideo.addEventListener('loadedmetadata', playLb, { once: true });
+    } else if (lbImg && img) {
+      if (lbVideo) {
+        lbVideo.pause();
+        lbVideo.hidden = true;
+        lbVideo.removeAttribute('src');
+      }
+      lbImg.hidden = false;
       lbImg.src = img.currentSrc || img.src;
       lbImg.alt = img.alt || '';
     }
@@ -266,6 +331,7 @@
     }
 
     root.classList.add('lb-open');
+    syncCardVideos();
     lb.classList.add('is-open');
     lb.setAttribute('aria-hidden', 'false');
     if (lenis) lenis.stop();
@@ -274,9 +340,16 @@
 
   function closeLightbox() {
     if (!lb || !root.classList.contains('lb-open')) return;
+    if (lbVideo) {
+      lbVideo.pause();
+      lbVideo.removeAttribute('src');
+      lbVideo.load();
+      lbVideo.hidden = true;
+    }
     root.classList.remove('lb-open');
     lb.classList.remove('is-open');
     lb.setAttribute('aria-hidden', 'true');
+    syncCardVideos();
     if (lenis) lenis.start();
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus({ preventScroll: true });

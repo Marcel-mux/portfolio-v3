@@ -845,13 +845,21 @@ main, .foot { position: relative; z-index: 1; }
   aspect-ratio: 16 / 11;
   overflow: hidden;
   border-radius: var(--r-xs);
-  background: var(--bg-surface);
+  background: radial-gradient(circle at 50% 45%, #12100e 0%, #090807 90%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
   cursor: pointer;
 }
 .card-media:focus-visible { outline: 2px solid var(--accent-signal); outline-offset: 2px; }
 .card-media img {
   width: 100%; height: 100%;
+  display: block;
   object-fit: cover; object-position: 50% 50%;
+  transition: transform .9s var(--ease);
+}
+.card-media video.card-video {
+  width: 100%; height: 100%;
+  display: block;
+  object-fit: contain; object-position: 50% 50%;
   transition: transform .9s var(--ease);
 }
 .card-media:has(.fit-device) {
@@ -877,7 +885,8 @@ main, .foot { position: relative; z-index: 1; }
   padding: 8px;
   background: #0d0e11;
 }
-.card:hover .card-media img { transform: scale(1.045); }
+.card:hover .card-media img,
+.card:hover .card-media video.card-video { transform: scale(1.032); }
 .card-scan {
   position: absolute; left: 0; right: 0; top: 0; height: 1px;
   background: var(--accent-signal);
@@ -1448,12 +1457,18 @@ html.lb-open { overflow: hidden; }
   padding: 20px;
   overflow: hidden;
 }
-.lb-stage img {
-  max-width: 100%; max-height: min(56vh, 520px);
+.lb-stage img,
+.lb-stage video {
+  max-width: 100%; max-height: min(58vh, 540px);
   width: auto; height: auto;
   object-fit: contain;
   border-radius: 6px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+  background: #0b0a09;
+}
+.lb-stage video {
+  max-width: min(100%, 820px);
+  outline: none;
 }
 .lb-body {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px 28px;
