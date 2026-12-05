@@ -21,12 +21,17 @@
 
 .lv-a { pointer-events: none; }
 
-/* canvas layers must never take layout space */
-.lv-matrix {
-  position: absolute; left: 0; top: 0;
-  width: 100%; height: 100%;
-  z-index: 0;
-  pointer-events: none;
+/* hero drafting highlight synced with cursor */
+.hero-hud { --hx: 55%; --hy: 42%; }
+.hud-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(184, 62, 37, .14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184, 62, 37, .14) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
+  mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
 }
 
 /* ---------- reveal: fade-up + word masks ---------- */
@@ -387,7 +392,6 @@
 }
 
 /* ---------- 08 contact: beam, status pill, focus underline ---------- */
-.contact .lv-matrix { z-index: 0; }
 .contact .lv-hbeam { z-index: 1; }
 .lv-hbeam {
   position: absolute; left: 0; right: 0; top: 0; height: 1px;
@@ -426,7 +430,7 @@
 .ticker-track span:last-child { padding-right: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-a, .matrix-bg { display: none !important; }
+  .lv-a, .amb-wash, .amb-glow { display: none !important; }
   .lv-on .lv-r, .lv-wi { opacity: 1 !important; transform: none !important; }
   .lv-w { clip-path: none; }
   .process-media img, .card-media img { animation: none; }

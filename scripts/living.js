@@ -175,344 +175,28 @@
     }, { rootMargin: margin || '60px 0px' }).observe(host);
   }
 
-  /* ---------- matrix particle trail engine (60fps, DPR-aware, silky trails) ---------- */
-  function matrixTrail(target, o) {
-    o = o || {};
-    var isCanvas = target && target.tagName === 'CANVAS';
-    var cv = isCanvas ? target : el('canvas', 'lv-matrix lv-a');
-    if (!isCanvas) {
-      cv.setAttribute('aria-hidden', 'true');
-      target.appendChild(cv);
-    }
-    var cx = cv.getContext('2d');
-    if (!cx) return;
-
-    var fixed = !!o.fixed;
-    var rgb = o.rgb || '22,22,20';
-    var acc = o.accent || '184,62,37';
-    var cell = o.cell || (DESK ? 54 : 44);
-    var count = o.count || (DESK ? 46 : 24);
-    var trailLen = o.trailLen || (DESK ? 16 : 12);
-    var connectDist = o.connectDist || (DESK ? 108 : 82);
-    var alphaBoost = o.alphaBoost || 1;
-    var W = 0, H = 0, dpr = 1;
-    var pts = [];
-    var raf = 0, run = fixed, lastT = 0, sampleAcc = 0;
-
-    // pointer & scroll state for silky wake interaction
-    var ptr = { active: false, x: -9999, y: -9999, sx: -9999, sy: -9999, vx: 0, vy: 0 };
-    var lastScrollY = window.scrollY || 0;
-    var scrollVel = 0;
-
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var cw = fixed ? window.innerWidth : Math.min(target.clientWidth || window.innerWidth, window.innerWidth);
-      var ch = fixed ? window.innerHeight : Math.min(target.clientHeight || window.innerHeight, window.innerHeight);
-      W = Math.max(2, cw);
-      H = Math.max(2, ch);
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      cv.style.width = W + 'px';
-      cv.style.height = H + 'px';
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function snap(val) {
-      return Math.round(val / cell) * cell;
-    }
-
-    function makeParticle(i, randomPos) {
-      var runner = (i % 5) < 2; // ~40% orthogonal matrix runners, ~60% curl-flow silk particles
-      var isAcc = (i % 4 === 0);
-      var x = randomPos ? Math.random() * W : (runner ? snap(Math.random() * W) : Math.random() * W);
-      var y = randomPos ? Math.random() * H : (runner ? snap(Math.random() * H) : Math.random() * H);
-      var vx = 0, vy = 0;
-      if (runner) {
-        var spd = 46 + Math.random() * 52;
-        if (Math.random() < 0.5) {
-          vx = (Math.random() < 0.5 ? 1 : -1) * spd;
-          y = snap(y);
-        } else {
-          vy = -spd;
-          x = snap(x);
-        }
+  /* ---------- architectural ambient light + pointer-lit drafting grid ---------- */
+  var amb = $('#ambientBg');
+  if (amb && FINE) {
+    var mx = innerWidth * 0.52, my = innerHeight * 0.38;
+    var txm = mx, tym = my, ambRaf = 0;
+    function ambTick() {
+      mx += (txm - mx) * 0.1;
+      my += (tym - my) * 0.1;
+      amb.style.setProperty('--mx', mx.toFixed(1) + 'px');
+      amb.style.setProperty('--my', my.toFixed(1) + 'px');
+      if (Math.abs(txm - mx) > 0.3 || Math.abs(tym - my) > 0.3) {
+        ambRaf = requestAnimationFrame(ambTick);
       } else {
-        var ang = Math.random() * Math.PI * 2;
-        var fspd = 22 + Math.random() * 28;
-        vx = Math.cos(ang) * fspd;
-        vy = Math.sin(ang) * fspd - 12;
-      }
-      return {
-        runner: runner,
-        acc: isAcc,
-        x: x, y: y,
-        vx: vx, vy: vy,
-        baseSpd: Math.hypot(vx, vy) || 40,
-        phase: Math.random() * 6.283,
-        r: runner ? (1.35 + Math.random() * 0.7) : (1.0 + Math.random() * 0.9),
-        alpha: Math.min(0.75, (runner ? (0.30 + Math.random() * 0.22) : (0.22 + Math.random() * 0.18)) * alphaBoost),
-        turnCooldown: 0.4 + Math.random() * 1.4,
-        trail: [{ x: x, y: y }]
-      };
-    }
-
-    function stepParticles(dt, pushSample) {
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.phase += dt * 1.4;
-
-        if (p.runner) {
-          p.turnCooldown -= dt;
-          if (p.turnCooldown <= 0) {
-            var gx = snap(p.x), gy = snap(p.y);
-            if (Math.abs(p.x - gx) < 2.4 && Math.abs(p.y - gy) < 2.4 && Math.random() < 0.38) {
-              p.x = gx; p.y = gy;
-              var spd = p.baseSpd;
-              if (Math.abs(p.vx) > 1) {
-                p.vx = 0;
-                p.vy = (Math.random() < 0.65 ? -1 : 1) * spd;
-              } else {
-                p.vy = 0;
-                p.vx = (Math.random() < 0.5 ? 1 : -1) * spd;
-              }
-              p.turnCooldown = 0.7 + Math.random() * 1.8;
-            }
-          }
-          p.x += p.vx * dt;
-          p.y += (p.vy + scrollVel * 0.28) * dt;
-        } else {
-          var curlX = Math.sin(p.phase + p.y * 0.008) * 10;
-          var curlY = Math.cos(p.phase * 0.8 + p.x * 0.008) * 7;
-          var wx = 0, wy = 0;
-          if (ptr.active) {
-            var dx = p.x - ptr.sx, dy = p.y - ptr.sy;
-            var d = Math.hypot(dx, dy);
-            if (d > 1 && d < 145) {
-              var inf = 1 - d / 145;
-              wx = (dx / d) * inf * 34 + ptr.vx * inf * 0.14;
-              wy = (dy / d) * inf * 34 + ptr.vy * inf * 0.14;
-            }
-          }
-          p.x += (p.vx + curlX + wx) * dt;
-          p.y += (p.vy + curlY + wy + scrollVel * 0.42) * dt;
-        }
-
-        wrapParticle(p);
-
-        if (pushSample) {
-          var lastPt = p.trail[p.trail.length - 1];
-          if (!lastPt || Math.hypot(p.x - lastPt.x, p.y - lastPt.y) >= 0.6) {
-            p.trail.push({ x: p.x, y: p.y });
-            if (p.trail.length > trailLen) p.trail.shift();
-          }
-        }
+        ambRaf = 0;
       }
     }
-
-    size();
-    for (var i = 0; i < count; i++) pts.push(makeParticle(i, true));
-    for (var w = 0; w < trailLen; w++) stepParticles(0.025, true);
-    window.addEventListener('resize', size);
-
-    if (FINE) {
-      var ptrHost = fixed ? window : target;
-      ptrHost.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch') return;
-        var rect = fixed ? { left: 0, top: 0 } : target.getBoundingClientRect();
-        var nx = e.clientX - rect.left;
-        var ny = e.clientY - rect.top;
-        if (ptr.active) {
-          ptr.vx = Math.max(-260, Math.min(260, (nx - ptr.x) * 8));
-          ptr.vy = Math.max(-260, Math.min(260, (ny - ptr.y) * 8));
-        } else {
-          ptr.sx = nx; ptr.sy = ny;
-        }
-        ptr.x = nx; ptr.y = ny; ptr.active = true;
-      }, { passive: true });
-      if (!fixed) {
-        target.addEventListener('pointerleave', function () { ptr.active = false; });
-      }
-    }
-
-    if (o.scrollReactive) {
-      window.addEventListener('scroll', function () {
-        var sy = window.scrollY || 0;
-        var dy = sy - lastScrollY;
-        lastScrollY = sy;
-        scrollVel = Math.max(-160, Math.min(160, scrollVel - dy * 0.55));
-      }, { passive: true });
-    }
-
-    function wrapParticle(p) {
-      var margin = 24;
-      var wrapped = false;
-      if (p.x < -margin) { p.x = W + margin; wrapped = true; }
-      else if (p.x > W + margin) { p.x = -margin; wrapped = true; }
-      if (p.y < -margin) { p.y = H + margin; wrapped = true; }
-      else if (p.y > H + margin) { p.y = -margin; wrapped = true; }
-      if (wrapped) {
-        if (p.runner) {
-          if (Math.abs(p.vx) > Math.abs(p.vy)) p.y = snap(p.y);
-          else p.x = snap(p.x);
-        }
-        p.trail = [{ x: p.x, y: p.y }];
-      }
-    }
-
-    function drawLattice() {
-      var cols = Math.ceil(W / cell) + 1;
-      var rows = Math.ceil(H / cell) + 1;
-      var offX = (W % cell) * 0.5;
-      var offY = (H % cell) * 0.5;
-
-      cx.fillStyle = 'rgba(' + rgb + ',' + (0.095 * alphaBoost).toFixed(3) + ')';
-      cx.beginPath();
-      for (var gx = 0; gx < cols; gx++) {
-        var lx = offX + gx * cell;
-        for (var gy = 0; gy < rows; gy++) {
-          var ly = offY + gy * cell;
-          cx.moveTo(lx + 1, ly);
-          cx.arc(lx, ly, 0.9, 0, 6.283);
-        }
-      }
-      cx.fill();
-
-      if (ptr.active) {
-        var rad = 148, rSq = rad * rad;
-        for (var ix = 0; ix < cols; ix++) {
-          var px = offX + ix * cell;
-          var dx = px - ptr.sx;
-          if (Math.abs(dx) > rad) continue;
-          for (var iy = 0; iy < rows; iy++) {
-            var py = offY + iy * cell;
-            var dy = py - ptr.sy;
-            var d2 = dx * dx + dy * dy;
-            if (d2 < rSq) {
-              var falloff = 1 - Math.sqrt(d2) / rad;
-              cx.fillStyle = 'rgba(' + acc + ',' + (falloff * 0.42 * alphaBoost).toFixed(3) + ')';
-              cx.beginPath();
-              cx.arc(px, py, 0.9 + falloff * 1.1, 0, 6.283);
-              cx.fill();
-            }
-          }
-        }
-      }
-    }
-
-    function drawTrail(p) {
-      var tr = p.trail;
-      var len = tr.length;
-      if (len < 2) return;
-      var col = p.acc ? acc : rgb;
-      var bands = 5;
-      for (var b = 0; b < bands; b++) {
-        var startIdx = Math.floor((b / bands) * (len - 1));
-        var endIdx = Math.min(len - 1, Math.floor(((b + 1) / bands) * (len - 1)));
-        if (endIdx <= startIdx) continue;
-        var ratio = (b + 1) / bands;
-        cx.strokeStyle = 'rgba(' + col + ',' + (p.alpha * 0.66 * ratio * ratio).toFixed(3) + ')';
-        cx.lineWidth = Math.max(0.45, p.r * (0.25 + 0.82 * ratio));
-        cx.lineCap = 'round';
-        cx.lineJoin = 'round';
-        cx.beginPath();
-        cx.moveTo(tr[startIdx].x, tr[startIdx].y);
-        for (var j = startIdx + 1; j <= endIdx; j++) {
-          cx.lineTo(tr[j].x, tr[j].y);
-        }
-        cx.stroke();
-      }
-    }
-
-    var heroRef = fixed ? document.querySelector('.hero') : null;
-    function frame(now) {
-      raf = requestAnimationFrame(frame);
-      if (!run || document.hidden) { lastT = now; return; }
-      if (heroRef && heroRef.getBoundingClientRect().bottom >= H - 2) {
-        cx.clearRect(0, 0, W, H);
-        lastT = now;
-        return;
-      }
-
-      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
-      lastT = now;
-      sampleAcc += dt;
-      var pushSample = sampleAcc >= 0.016;
-      if (pushSample) sampleAcc = 0;
-
-      if (ptr.active) {
-        ptr.sx += (ptr.x - ptr.sx) * Math.min(1, dt * 14);
-        ptr.sy += (ptr.y - ptr.sy) * Math.min(1, dt * 14);
-        ptr.vx *= Math.exp(-8 * dt);
-        ptr.vy *= Math.exp(-8 * dt);
-      }
-      scrollVel *= Math.exp(-5.5 * dt);
-
-      cx.clearRect(0, 0, W, H);
-      drawLattice();
-      stepParticles(dt, pushSample);
-
-      var cSq = connectDist * connectDist;
-      cx.lineWidth = 0.75;
-      for (var a = 0; a < pts.length; a++) {
-        var pa = pts[a];
-        for (var b = a + 1; b < pts.length; b++) {
-          var pb = pts[b];
-          var ddx = pa.x - pb.x, ddy = pa.y - pb.y;
-          var dist2 = ddx * ddx + ddy * ddy;
-          if (dist2 < cSq) {
-            var k = 1 - Math.sqrt(dist2) / connectDist;
-            var linkCol = (pa.acc || pb.acc) ? acc : rgb;
-            cx.strokeStyle = 'rgba(' + linkCol + ',' + (k * 0.105 * alphaBoost).toFixed(3) + ')';
-            cx.beginPath();
-            cx.moveTo(pa.x, pa.y);
-            cx.lineTo(pb.x, pb.y);
-            cx.stroke();
-          }
-        }
-      }
-
-      for (var m = 0; m < pts.length; m++) {
-        var pt = pts[m];
-        drawTrail(pt);
-        var c = pt.acc ? acc : rgb;
-        if (pt.acc) {
-          cx.fillStyle = 'rgba(' + c + ',' + (pt.alpha * 0.22).toFixed(3) + ')';
-          cx.beginPath();
-          cx.arc(pt.x, pt.y, pt.r * 2.4, 0, 6.283);
-          cx.fill();
-        }
-        cx.fillStyle = 'rgba(' + c + ',' + Math.min(0.95, pt.alpha * 1.25).toFixed(3) + ')';
-        cx.beginPath();
-        cx.arc(pt.x, pt.y, pt.r, 0, 6.283);
-        cx.fill();
-      }
-    }
-
-    if (!fixed) {
-      watch(target,
-        function () { run = true; lastT = performance.now(); if (!raf) raf = requestAnimationFrame(frame); },
-        function () { run = false; cancelAnimationFrame(raf); raf = 0; });
-    } else {
-      run = true;
-      raf = requestAnimationFrame(frame);
-    }
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-      else if (run && !raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
-    });
-  }
-
-  var globalMatrix = $('#matrixBg');
-  if (globalMatrix) {
-    matrixTrail(globalMatrix, {
-      fixed: true,
-      rgb: '22,22,20',
-      accent: '184,62,37',
-      count: DESK ? 48 : 26,
-      trailLen: DESK ? 34 : 24,
-      alphaBoost: 1.08,
-      scrollReactive: true
-    });
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      txm = e.clientX;
+      tym = e.clientY;
+      if (!ambRaf) ambRaf = requestAnimationFrame(ambTick);
+    }, { passive: true });
   }
 
   /* ---------- reveal assignments (no overlap with GSAP transforms) ---------- */
@@ -556,16 +240,6 @@
     }
 
     var hud = $('#heroHud');
-    if (hud) {
-      matrixTrail(hud, {
-        rgb: '22,22,20',
-        accent: '184,62,37',
-        count: DESK ? 46 : 24,
-        trailLen: DESK ? 34 : 24,
-        alphaBoost: 1.08
-      });
-    }
-
     var spot = $('#hudSpot');
     var HW = innerWidth, HH = innerHeight;
     var sx = HW * 0.5, sy = HH * 0.4, tx = sx, ty = sy, lastPtr = 0;
@@ -610,6 +284,10 @@
         sx += (tx - sx) * 0.055;
         sy += (ty - sy) * 0.055;
         spot.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+        if (hud) {
+          hud.style.setProperty('--hx', sx.toFixed(1) + 'px');
+          hud.style.setProperty('--hy', sy.toFixed(1) + 'px');
+        }
       }
       if (t - lastTxt > 120) {
         lastTxt = t;
@@ -718,7 +396,7 @@
     }
   }
 
-  /* ---------- E. contact: beam + availability pill + warm dust ---------- */
+  /* ---------- E. contact: beam + availability pill + cursor-lit drafting grid ---------- */
   if (contactSec) {
     var beam = el('div', 'lv-hbeam lv-a');
     beam.setAttribute('aria-hidden', 'true');
@@ -727,13 +405,14 @@
     if (lab) {
       lab.insertAdjacentElement('afterend', el('p', 'lv-left mono', 'Q1 2027 intake open · <b>2</b> build slots'));
     }
-    matrixTrail(contactSec, {
-      rgb: '239,237,230',
-      accent: '233,122,94',
-      count: DESK ? 42 : 22,
-      trailLen: DESK ? 34 : 24,
-      alphaBoost: 1.3
-    });
+    if (FINE) {
+      contactSec.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = contactSec.getBoundingClientRect();
+        contactSec.style.setProperty('--cx', (e.clientX - r.left).toFixed(1) + 'px');
+        contactSec.style.setProperty('--cy', (e.clientY - r.top).toFixed(1) + 'px');
+      }, { passive: true });
+    }
   }
 
   /* ---------- F. footer ticker ---------- */

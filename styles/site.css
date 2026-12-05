@@ -141,10 +141,59 @@ em { font-style: italic; }
 
 .btn-small { height: 38px; padding: 0 16px; font-size: 13px; border-radius: var(--r-xs); }
 
-/* ---------- matrix particle trail canvas (pointer-free) ---------- */
-.matrix-bg {
+/* ---------- architectural ambient light & drafting grid ---------- */
+.ambient-bg {
   position: fixed; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+  --mx: 52vw; --my: 38vh;
+}
+.amb-wash, .amb-grid, .amb-glow, .amb-paper {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.amb-wash::before, .amb-wash::after {
+  content: ""; position: absolute; border-radius: 50%;
+  will-change: transform;
+}
+.amb-wash::before {
+  width: 72vw; height: 72vw; max-width: 980px; max-height: 980px;
+  right: -18vw; top: -22vh;
+  background: radial-gradient(circle, rgba(184, 62, 37, .065) 0%, rgba(214, 196, 174, .12) 42%, transparent 72%);
+  animation: amb-drift-a 34s ease-in-out infinite alternate;
+}
+.amb-wash::after {
+  width: 68vw; height: 68vw; max-width: 920px; max-height: 920px;
+  left: -18vw; bottom: -20vh;
+  background: radial-gradient(circle, rgba(255, 253, 248, .72) 0%, rgba(220, 214, 198, .34) 48%, transparent 74%);
+  animation: amb-drift-b 42s ease-in-out infinite alternate;
+}
+@keyframes amb-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-12vw, 18vh, 0) scale(1.08); }
+}
+@keyframes amb-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(14vw, -16vh, 0) scale(1.06); }
+}
+.amb-grid {
+  background-image:
+    linear-gradient(to right, rgba(22, 22, 20, .038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 22, 20, .038) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+}
+.amb-glow {
+  background-image:
+    radial-gradient(360px circle at var(--mx) var(--my), rgba(184, 62, 37, .055), transparent 72%),
+    linear-gradient(to right, rgba(184, 62, 37, .14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184, 62, 37, .14) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+  background-position: 0 0, center top, center top;
+  -webkit-mask-image: radial-gradient(340px circle at var(--mx) var(--my), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
+  mask-image: radial-gradient(340px circle at var(--mx) var(--my), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
+}
+.amb-paper {
+  opacity: .028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 main, .foot { position: relative; z-index: 1; }
 
@@ -334,12 +383,20 @@ main, .foot { position: relative; z-index: 1; }
 .hero-stage::before {
   content: ""; position: absolute; inset: 0; z-index: 0;
   background-image:
-    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
-  background-size: calc(100% / 12) 100%;
-  opacity: .22;
+    linear-gradient(to right, rgba(22, 22, 20, .04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 22, 20, .04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
   pointer-events: none;
-  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+}
+.hero-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(64vw 64vw at 86% 12%, rgba(184, 62, 37, .055), transparent 66%),
+    radial-gradient(58vw 58vw at 14% 88%, rgba(255, 253, 248, .72), transparent 68%);
 }
 .card-labels {
   position: absolute;
@@ -493,7 +550,7 @@ main, .foot { position: relative; z-index: 1; }
 .hud-spot {
   position: absolute; left: -240px; top: -240px;
   width: 480px; height: 480px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(200, 75, 49, .14), rgba(200, 75, 49, 0) 72%);
+  background: radial-gradient(closest-side, rgba(184, 62, 37, .065), rgba(184, 62, 37, 0) 72%);
   will-change: transform;
 }
 .hud-panel {
@@ -1204,14 +1261,30 @@ main, .foot { position: relative; z-index: 1; }
   color: var(--text-on-dark);
   padding: clamp(64px, 9vw, 120px) 0 clamp(56px, 7vw, 88px);
   overflow: hidden;
+  --cx: 56%; --cy: 34%;
 }
 .contact::before {
   content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(239, 237, 230, .4) 1px, transparent 1.2px);
-  background-size: 34px 34px;
-  opacity: .09;
-  mask-image: linear-gradient(180deg, #000, transparent 78%);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 78%);
+  background-image:
+    radial-gradient(700px circle at 82% 18%, rgba(233, 122, 94, .085), transparent 68%),
+    linear-gradient(to right, rgba(239, 237, 230, .042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(239, 237, 230, .042) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+  background-position: 0 0, center top, center top;
+  mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.65) 65%, transparent 98%);
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.65) 65%, transparent 98%);
+  pointer-events: none;
+}
+.contact::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(380px circle at var(--cx) var(--cy), rgba(233, 122, 94, .075), transparent 72%),
+    linear-gradient(to right, rgba(233, 122, 94, .16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(233, 122, 94, .16) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+  background-position: 0 0, center top, center top;
+  -webkit-mask-image: radial-gradient(360px circle at var(--cx) var(--cy), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
+  mask-image: radial-gradient(360px circle at var(--cx) var(--cy), #000 0%, rgba(0,0,0,.38) 45%, transparent 78%);
   pointer-events: none;
 }
 .contact-inner { position: relative; z-index: 1; }
