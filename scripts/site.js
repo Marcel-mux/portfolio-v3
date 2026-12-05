@@ -120,6 +120,8 @@
   });
 
   // anchors
+  let pinnedLogST = null;
+
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
     if (!id || id.length < 2 || id[0] !== '#') return;
@@ -127,8 +129,10 @@
     if (!t) return;
     e.preventDefault();
     setMenu(false);
-    if (lenis) { lenis.start(); lenis.scrollTo(t, { offset: 0, duration: 1.3 }); }
-    else t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    const scrollTarget = (id === '#log' && pinnedLogST) ? pinnedLogST.start : t;
+    if (lenis) { lenis.start(); lenis.scrollTo(scrollTarget, { offset: 0, duration: 1.3 }); }
+    else if (typeof scrollTarget === 'number') window.scrollTo({ top: scrollTarget, behavior: RM ? 'auto' : 'smooth' });
+    else scrollTarget.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   }));
 
   // active link by section
@@ -890,26 +894,151 @@
   }
 
   /* ---------------------------------------------------------
-     log: sticky stacked cards — previous card recedes under next
-     (GPU compositor transform + opacity dim overlay, zero filter repaints)
+     log: desktop pinned card deck (>=901px); mobile sticky stack
      --------------------------------------------------------- */
+  const logSec = $('#log');
+  const logStack = $('#logStack');
   const logCards = $$('#logStack .log-card');
-  if (logCards.length > 1) {
-    logCards.forEach((c, i) => {
-      if (i === logCards.length - 1) return;
-      const dim = document.createElement('span');
-      dim.className = 'log-dim';
-      dim.setAttribute('aria-hidden', 'true');
-      c.appendChild(dim);
-      const st = {
-        trigger: logCards[i + 1],
-        start: 'top 92%',
-        end: 'top 24%',
-        scrub: true,
-        invalidateOnRefresh: true
+  if (logSec && logStack && logCards.length > 1) {
+    const n = logCards.length;
+    const dims = logCards.map((c, i) => {
+      if (i === n - 1) return null;
+      let dim = $('.log-dim', c);
+      if (!dim) {
+        dim = document.createElement('span');
+        dim.className = 'log-dim';
+        dim.setAttribute('aria-hidden', 'true');
+        c.appendChild(dim);
+      }
+      return dim;
+    });
+
+    const revealLogAll = () => {
+      $$('#log .lv-obs, #log .lv-h, #log .lv-r').forEach(el => {
+        el.classList.add('lv-in');
+        el.classList.remove('lv-obs');
+      });
+    };
+
+    const logMM = gsap.matchMedia();
+
+    logMM.add('(min-width: 901px)', () => {
+      let stackStep = 42;
+      let enterY = 640;
+
+      const measureDeck = () => {
+        logCards.forEach(c => { c.style.height = ''; });
+
+        let contentMax = 0;
+        let headerSpan = 38;
+        logCards.forEach(c => {
+          contentMax = Math.max(contentMax, c.offsetHeight);
+          const tEl = $('.log-card-top', c);
+          if (tEl) {
+            headerSpan = Math.max(headerSpan, Math.ceil(tEl.offsetTop + tEl.offsetHeight + 1));
+          }
+        });
+
+        const stackH = Math.max(320, logStack.clientHeight);
+        const stepBudget = Math.floor((stackH - contentMax - 6) / (n - 1));
+        stackStep = Math.max(32, Math.min(headerSpan + 2, stepBudget));
+
+        const preferredCardH = Math.round(Math.min(395, window.innerHeight * 0.43));
+        const maxFitH = Math.max(contentMax, stackH - (n - 1) * stackStep - 6);
+        const uniformH = Math.min(maxFitH, Math.max(contentMax, preferredCardH));
+        logCards.forEach(c => { c.style.height = uniformH + 'px'; });
+
+        enterY = stackH + 48;
+        logStack.style.setProperty('--stack-step', stackStep + 'px');
       };
-      gsap.fromTo(c, { scale: 1 }, { scale: 0.93, ease: 'none', scrollTrigger: st });
-      gsap.fromTo(dim, { opacity: 0 }, { opacity: 0.18, ease: 'none', scrollTrigger: st });
+
+      measureDeck();
+      gsap.set(logCards[0], { y: 0, scale: 1 });
+      if (dims[0]) gsap.set(dims[0], { opacity: 0 });
+      for (let i = 1; i < n; i++) {
+        gsap.set(logCards[i], { y: enterY, scale: 1 });
+        if (dims[i]) gsap.set(dims[i], { opacity: 0 });
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: logSec,
+          start: 'top top',
+          end: '+=' + Math.round((n - 1) * 46) + '%',
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onEnter: revealLogAll,
+          onEnterBack: revealLogAll,
+          onRefreshInit: measureDeck
+        }
+      });
+      pinnedLogST = tl.scrollTrigger;
+
+      // Short dwell at entry so header + L-01 settle cleanly before L-02 rises
+      tl.to({}, { duration: 0.14 });
+
+      for (let k = 1; k < n; k++) {
+        const label = 'card_' + k;
+        tl.add(label);
+        tl.fromTo(
+          logCards[k],
+          { y: () => enterY },
+          { y: () => k * stackStep, duration: 1, ease: 'power1.out' },
+          label
+        );
+        for (let j = 0; j < k; j++) {
+          const depth = k - j;
+          tl.to(logCards[j], {
+            scale: Math.max(0.92, 1 - depth * 0.015),
+            duration: 1,
+            ease: 'power1.out'
+          }, label);
+          if (dims[j]) {
+            tl.to(dims[j], {
+              opacity: Math.min(0.24, depth * 0.05),
+              duration: 1,
+              ease: 'power1.out'
+            }, label);
+          }
+        }
+      }
+
+      // Brief hold at end so L-06 reads comfortably before releasing to #services
+      tl.to({}, { duration: 0.28 });
+
+      const revealST = ScrollTrigger.create({
+        trigger: logSec,
+        start: 'top 90%',
+        once: true,
+        onEnter: revealLogAll
+      });
+
+      return () => {
+        pinnedLogST = null;
+        revealST.kill();
+        logStack.style.removeProperty('--stack-step');
+        logCards.forEach(c => { c.style.height = ''; });
+        gsap.set(logCards, { clearProps: 'transform,y,scale' });
+        dims.forEach(d => { if (d) gsap.set(d, { clearProps: 'opacity' }); });
+      };
+    });
+
+    logMM.add('(max-width: 900px)', () => {
+      logCards.forEach((c, i) => {
+        if (i === n - 1) return;
+        const dim = dims[i];
+        const st = {
+          trigger: logCards[i + 1],
+          start: 'top 92%',
+          end: 'top 24%',
+          scrub: true,
+          invalidateOnRefresh: true
+        };
+        gsap.fromTo(c, { scale: 1 }, { scale: 0.93, ease: 'none', scrollTrigger: st });
+        if (dim) gsap.fromTo(dim, { opacity: 0 }, { opacity: 0.18, ease: 'none', scrollTrigger: st });
+      });
     });
   }
 

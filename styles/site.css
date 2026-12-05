@@ -1700,7 +1700,7 @@ html.lb-open { overflow: hidden; }
   .log-head .label { grid-column: 1 / -1; grid-row: 1; }
   .log-head .h2 { grid-column: 1; grid-row: 2; margin-top: 18px; }
   .log-note { grid-column: 2; grid-row: 2; justify-self: end; text-align: right; align-self: end; padding-bottom: 6px; }
-  .log-stack { --stack-top: 13vh; --stack-step: 18px; padding-bottom: 10vh; }
+  .log-stack { --stack-top: clamp(92px, 12vh, 118px); --stack-step: 42px; padding-bottom: 10vh; }
   .log-card {
     grid-template-columns: 1.25fr 0.75fr;
     grid-template-rows: auto 1fr;
@@ -1709,6 +1709,47 @@ html.lb-open { overflow: hidden; }
     gap: 24px 48px;
   }
   .log-card-specs { gap: 16px; }
+  .pin .log {
+    height: 100vh; height: 100svh; min-height: 620px;
+    display: flex; flex-direction: column;
+    padding: clamp(86px, 10.5vh, 108px) 0 clamp(22px, 3vh, 36px);
+    box-sizing: border-box;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .pin .log > .wrap {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  .pin .log-head {
+    margin-bottom: clamp(16px, 2.4vh, 26px);
+    flex-shrink: 0;
+  }
+  .pin .log-head .h2 { margin-top: clamp(10px, 1.5vh, 16px); }
+  .pin .log-stack {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: visible;
+  }
+  .pin .log-card {
+    position: absolute;
+    inset: 0 0 auto 0;
+    top: 0;
+    min-height: 0;
+    margin-bottom: 0;
+    padding: clamp(14px, 1.8vh, 20px) clamp(24px, 2.8vw, 40px) clamp(22px, 2.8vh, 34px);
+    gap: clamp(14px, 2vh, 22px) clamp(28px, 3.6vw, 48px);
+  }
+  .pin .log-card-top { padding-bottom: 10px; }
+  .pin .log-card .lv-w { clip-path: none; }
+  .pin .log-card .lv-wi,
+  .pin.lv-on .log-card .lv-r {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   .tiers { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .tier { padding: 30px 26px; }
   .contact-form { grid-template-columns: 1fr 1fr; gap: 24px 28px; align-items: end; }
@@ -1729,6 +1770,12 @@ html.lb-open { overflow: hidden; }
   .pin .step h3 { font-size: 20px; }
   .pin .step p { font-size: 13.5px; }
   .pin .steps { margin-top: 20px; }
+  .pin .log { padding: clamp(82px, 10vh, 92px) 0 18px; }
+  .pin .log-head { margin-bottom: 14px; }
+  .pin .log-head .h2 { font-size: clamp(32px, 4vw, 54px); margin-top: 8px; }
+  .pin .log-card { padding: 13px clamp(24px, 2.8vw, 36px) 20px; gap: 14px 36px; }
+  .pin .log-card-top { padding-bottom: 9px; }
+  .pin .log-card-title { font-size: clamp(26px, 3.2vw, 46px); }
 }
 
 @media (max-width: 340px) {
