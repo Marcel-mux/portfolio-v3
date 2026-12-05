@@ -175,17 +175,32 @@
      --------------------------------------------------------- */
   const steps = $$('#steps .step');
   const figs = $$('#processMedia figure');
+  const procPills = $$('.proc-pill');
   const bar = $('#progressBar');
   const processMedia = $('#processMedia');
   let pinnedProcessST = null;
+  let suppressMediaSyncUntil = 0;
 
-  function setActiveStep(idx) {
+  function scrollProcessMediaTo(idx) {
+    if (!processMedia || !figs[idx] || matchMedia('(min-width: 901px)').matches) return;
+    suppressMediaSyncUntil = performance.now() + 550;
+    const left = figs[idx].offsetLeft - (processMedia.clientWidth - figs[idx].clientWidth) / 2;
+    processMedia.scrollTo({ left: Math.max(0, left), behavior: RM ? 'auto' : 'smooth' });
+  }
+
+  function setActiveStep(idx, opts) {
     const safeIdx = Math.max(0, Math.min(steps.length - 1, idx));
     steps.forEach((st, i) => st.classList.toggle('is-on', i === safeIdx));
     figs.forEach((f, i) => f.classList.toggle('is-on', i === safeIdx));
+    procPills.forEach((p, i) => {
+      const on = i === safeIdx;
+      p.classList.toggle('is-on', on);
+      p.setAttribute('aria-selected', String(on));
+    });
     if (bar && (!pinnedProcessST || !matchMedia('(min-width: 901px)').matches)) {
       bar.style.transform = `scaleX(${(safeIdx + 1) / steps.length})`;
     }
+    if (opts && opts.syncScroll) scrollProcessMediaTo(safeIdx);
   }
 
   if (steps.length && figs.length) {
@@ -197,12 +212,15 @@
           if (lenis) lenis.scrollTo(target, { duration: 0.8 });
           else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
         } else {
-          setActiveStep(i);
-          if (processMedia && figs[i]) {
-            const left = figs[i].offsetLeft - (processMedia.clientWidth - figs[i].clientWidth) / 2;
-            processMedia.scrollTo({ left: Math.max(0, left), behavior: RM ? 'auto' : 'smooth' });
-          }
+          setActiveStep(i, { syncScroll: true });
         }
+      });
+    });
+
+    procPills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.procStep) || 0;
+        setActiveStep(idx, { syncScroll: true });
       });
     });
 
@@ -211,8 +229,10 @@
       let pmTimer = 0;
       processMedia.addEventListener('scroll', () => {
         if (matchMedia('(min-width: 901px)').matches) return;
+        if (performance.now() < suppressMediaSyncUntil) return;
         clearTimeout(pmTimer);
         pmTimer = setTimeout(() => {
+          if (performance.now() < suppressMediaSyncUntil) return;
           const center = processMedia.scrollLeft + processMedia.clientWidth / 2;
           let best = 0, minDist = Infinity;
           figs.forEach((f, i) => {
@@ -220,19 +240,19 @@
             const d = Math.abs(fc - center);
             if (d < minDist) { minDist = d; best = i; }
           });
-          setActiveStep(best);
+          setActiveStep(best, { syncScroll: false });
         }, 60);
       }, { passive: true });
     }
 
-    // mobile: highlight step currently reading in viewport
+    // mobile: highlight step currently reading in viewport & sync process card
     if ('IntersectionObserver' in window) {
       const stepIO = new IntersectionObserver(entries => {
         if (matchMedia('(min-width: 901px)').matches && pinnedProcessST) return;
         entries.forEach(en => {
           if (!en.isIntersecting) return;
           const idx = steps.indexOf(en.target);
-          if (idx >= 0) setActiveStep(idx);
+          if (idx >= 0) setActiveStep(idx, { syncScroll: true });
         });
       }, { rootMargin: '-38% 0px -46% 0px', threshold: 0.1 });
       steps.forEach(s => stepIO.observe(s));

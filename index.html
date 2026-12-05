@@ -339,11 +339,199 @@
       <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
     </div>
     <div class="process-stage" id="processStage">
+      <div class="proc-bar" aria-label="Process steps">
+        <div class="proc-pills" role="tablist" aria-label="Select process step">
+          <button class="proc-pill mono is-on" type="button" data-proc-step="0" aria-label="Step 01 Discover">01</button>
+          <button class="proc-pill mono" type="button" data-proc-step="1" aria-label="Step 02 Architect">02</button>
+          <button class="proc-pill mono" type="button" data-proc-step="2" aria-label="Step 03 Build">03</button>
+          <button class="proc-pill mono" type="button" data-proc-step="3" aria-label="Step 04 Operate">04</button>
+        </div>
+      </div>
       <div class="process-media" id="processMedia">
-        <figure class="is-on"><img src="assets/img/antigravity-gateway-cli.png" width="900" height="900" alt="Remote CLI session executing an agent turn" loading="lazy"><figcaption class="mono">01 — Remote agent session, 04:12 WITA</figcaption></figure>
-        <figure><img src="assets/img/system-architecture.png" width="1680" height="1160" alt="Routing architecture diagram" loading="lazy"><figcaption class="mono">02 — Routing &amp; failover topology</figcaption></figure>
-        <figure><img src="assets/img/hermes-cockpit-settings-dark.png" width="576" height="1280" alt="Profile and gateway settings screen" loading="lazy" class="fit-device"><figcaption class="mono">03 — Gateway configuration, build 214</figcaption></figure>
-        <figure><img src="assets/img/telegram-agents.jpg" width="576" height="1280" alt="Telegram forum topics running agent workloads" loading="lazy" class="fit-device"><figcaption class="mono">04 — Production topics, 24/7 uptime</figcaption></figure>
+
+        <figure class="proc-panel is-on" data-step="0">
+          <div class="proc-head mono">
+            <span class="proc-id"><i aria-hidden="true"></i>01 / DISCOVER</span>
+            <span class="proc-tag">CONSTRAINT MAPPING</span>
+          </div>
+          <div class="proc-viz proc-viz--discover" aria-hidden="true">
+            <svg class="proc-radar" viewBox="0 0 240 220" fill="none">
+              <circle cx="120" cy="110" r="88" stroke="rgba(239,237,230,.12)"/>
+              <circle cx="120" cy="110" r="58" stroke="rgba(239,237,230,.12)" stroke-dasharray="3 5"/>
+              <circle cx="120" cy="110" r="28" stroke="rgba(239,237,230,.16)"/>
+              <line x1="24" y1="110" x2="216" y2="110" stroke="rgba(239,237,230,.08)"/>
+              <line x1="120" y1="14" x2="120" y2="206" stroke="rgba(239,237,230,.08)"/>
+              <g class="proc-sweep">
+                <path d="M120 110 L120 22 A88 88 0 0 1 196 66 Z" fill="url(#radarGrad)"/>
+                <line x1="120" y1="110" x2="120" y2="22" stroke="#E97A5E" stroke-width="1.2" stroke-opacity=".8"/>
+              </g>
+              <g class="proc-node proc-node-1">
+                <circle cx="72" cy="70" r="10" stroke="#E97A5E" stroke-opacity=".45"/>
+                <circle cx="72" cy="70" r="3" fill="#E97A5E"/>
+                <text x="86" y="73" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8">BOTTLENECK</text>
+              </g>
+              <g class="proc-node proc-node-2">
+                <circle cx="166" cy="94" r="10" stroke="#EFEDE6" stroke-opacity=".38"/>
+                <circle cx="166" cy="94" r="3" fill="#EFEDE6"/>
+                <text x="150" y="79" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8">OPS LOOP</text>
+              </g>
+              <g class="proc-node proc-node-3">
+                <circle cx="104" cy="162" r="10" stroke="#E97A5E" stroke-opacity=".45"/>
+                <circle cx="104" cy="162" r="3" fill="#E97A5E"/>
+                <text x="118" y="165" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8">FAILURE PT</text>
+              </g>
+              <defs>
+                <linearGradient id="radarGrad" x1="120" y1="22" x2="196" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E97A5E" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#E97A5E" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="proc-meters">
+              <div class="proc-meter">
+                <div class="proc-meter-top mono"><span>FAILURE RISK</span><b>78%</b></div>
+                <div class="proc-meter-bar"><i style="--w:78%;--md:0s"></i></div>
+              </div>
+              <div class="proc-meter">
+                <div class="proc-meter-top mono"><span>ATTENTION BUDGET</span><b>42%</b></div>
+                <div class="proc-meter-bar"><i style="--w:42%;--md:.35s"></i></div>
+              </div>
+              <div class="proc-meter">
+                <div class="proc-meter-top mono"><span>SOLO OPS FIT</span><b>94%</b></div>
+                <div class="proc-meter-bar"><i style="--w:94%;--md:.7s"></i></div>
+              </div>
+              <p class="proc-note mono">CONSTRAINT LOCKED · READY TO MODEL</p>
+            </div>
+          </div>
+          <figcaption class="mono">01 — Constraint &amp; bottleneck discovery</figcaption>
+        </figure>
+
+        <figure class="proc-panel" data-step="1">
+          <div class="proc-head mono">
+            <span class="proc-id"><i aria-hidden="true"></i>02 / ARCHITECT</span>
+            <span class="proc-tag">TOPOLOGY &amp; FAILOVER</span>
+          </div>
+          <div class="proc-viz proc-viz--architect" aria-hidden="true">
+            <svg class="proc-topo" viewBox="0 0 420 228" fill="none">
+              <path d="M108 66 H166" stroke="rgba(239,237,230,.22)" stroke-width="1.2"/>
+              <path d="M254 66 H312" stroke="rgba(239,237,230,.22)" stroke-width="1.2"/>
+              <path d="M108 66 H166" stroke="#E97A5E" stroke-width="1.5" class="topo-flow"/>
+              <path d="M254 66 H312" stroke="#E97A5E" stroke-width="1.5" class="topo-flow topo-flow-2"/>
+
+              <path d="M64 88 V156 H166" stroke="rgba(239,237,230,.18)" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <path d="M254 156 H286 V78 H312" stroke="rgba(239,237,230,.18)" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <path d="M64 88 V156 H166" stroke="#E97A5E" stroke-width="1.4" class="topo-failover"/>
+
+              <path d="M210 88 V134" stroke="rgba(127,182,133,.32)" stroke-width="1.2" stroke-dasharray="2 3"/>
+              <path d="M356 88 V134" stroke="rgba(127,182,133,.45)" stroke-width="1.2" class="topo-probe"/>
+
+              <g class="topo-box">
+                <rect x="20" y="44" width="88" height="44" rx="4" fill="#1D1C19" stroke="rgba(239,237,230,.26)"/>
+                <text x="32" y="63" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8">01</text>
+                <text x="32" y="77" fill="#EFEDE6" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Ingress</text>
+              </g>
+              <g class="topo-box topo-box--core">
+                <rect x="166" y="44" width="88" height="44" rx="4" fill="#1D1C19" stroke="#E97A5E" stroke-opacity=".85"/>
+                <text x="178" y="63" fill="#E97A5E" font-family="JetBrains Mono, monospace" font-size="8">02 · PRIMARY</text>
+                <text x="178" y="77" fill="#EFEDE6" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Core Logic</text>
+              </g>
+              <g class="topo-box">
+                <rect x="312" y="44" width="88" height="44" rx="4" fill="#1D1C19" stroke="rgba(239,237,230,.26)"/>
+                <text x="324" y="63" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8">03</text>
+                <text x="324" y="77" fill="#EFEDE6" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Data Model</text>
+              </g>
+
+              <g class="topo-box">
+                <rect x="166" y="134" width="88" height="44" rx="4" fill="#181715" stroke="rgba(233,122,94,.42)"/>
+                <text x="178" y="153" fill="#E97A5E" font-family="JetBrains Mono, monospace" font-size="8">FALLBACK</text>
+                <text x="178" y="167" fill="#EFEDE6" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Failover</text>
+              </g>
+              <g class="topo-box">
+                <rect x="312" y="134" width="88" height="44" rx="4" fill="#181715" stroke="rgba(127,182,133,.45)"/>
+                <text x="324" y="153" fill="#7FB685" font-family="JetBrains Mono, monospace" font-size="8">WATCHDOG</text>
+                <text x="324" y="167" fill="#EFEDE6" font-family="Plus Jakarta Sans, monospace" font-size="11" font-weight="600">Monitor</text>
+              </g>
+
+              <circle cx="137" cy="66" r="3.5" fill="#E97A5E" class="topo-dot topo-dot-1"/>
+              <circle cx="283" cy="66" r="3.5" fill="#E97A5E" class="topo-dot topo-dot-2"/>
+              <text x="20" y="208" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.8">SCHEMA LOCKED · ZERO SPOF · DEPLOY PATH VERIFIED</text>
+            </svg>
+          </div>
+          <figcaption class="mono">02 — Minimal topology &amp; failover design</figcaption>
+        </figure>
+
+        <figure class="proc-panel" data-step="2">
+          <div class="proc-head mono">
+            <span class="proc-id"><i aria-hidden="true"></i>03 / BUILD</span>
+            <span class="proc-tag">THIN SLICES · VERIFY</span>
+          </div>
+          <div class="proc-viz proc-viz--build" aria-hidden="true">
+            <div class="proc-slices">
+              <div class="proc-slice s1">
+                <div class="proc-slice-row mono"><span>SLICE 01</span><b>CORE + TYPES</b></div>
+                <div class="proc-slice-track"><i></i></div>
+              </div>
+              <div class="proc-slice s2">
+                <div class="proc-slice-row mono"><span>SLICE 02</span><b>INTERFACE + PWA</b></div>
+                <div class="proc-slice-track"><i></i></div>
+              </div>
+              <div class="proc-slice s3">
+                <div class="proc-slice-row mono"><span>SLICE 03</span><b>DEVICE SMOKE</b></div>
+                <div class="proc-slice-track"><i></i></div>
+              </div>
+            </div>
+            <div class="proc-link-arrow mono" aria-hidden="true"><span>→</span></div>
+            <div class="proc-device">
+              <div class="proc-device-bar mono"><span>TARGET</span><i>LIVE</i></div>
+              <div class="proc-check c1 mono"><b>✓</b><span>Typecheck &amp; lint</span></div>
+              <div class="proc-check c2 mono"><b>✓</b><span>Real device test</span></div>
+              <div class="proc-check c3 mono"><b>✓</b><span>Cold boot &lt; 400ms</span></div>
+              <div class="proc-device-foot mono">SHIPPED CLEAN</div>
+            </div>
+          </div>
+          <figcaption class="mono">03 — Thin-slice shipping &amp; verify</figcaption>
+        </figure>
+
+        <figure class="proc-panel" data-step="3">
+          <div class="proc-head mono">
+            <span class="proc-id"><i aria-hidden="true"></i>04 / OPERATE</span>
+            <span class="proc-tag">24/7 PRODUCTION LOOP</span>
+          </div>
+          <div class="proc-viz proc-viz--operate" aria-hidden="true">
+            <svg class="proc-wave" viewBox="0 0 420 118" fill="none">
+              <line x1="0" y1="30" x2="420" y2="30" stroke="rgba(239,237,230,.07)"/>
+              <line x1="0" y1="60" x2="420" y2="60" stroke="rgba(239,237,230,.12)"/>
+              <line x1="0" y1="90" x2="420" y2="90" stroke="rgba(239,237,230,.07)"/>
+              <path d="M0 60 H48 L60 60 L70 36 L80 82 L90 52 L98 60 H164 L174 60 L184 24 L194 94 L204 48 L212 60 H282 L292 60 L302 38 L312 80 L322 54 L330 60 H420"
+                stroke="rgba(239,237,230,.18)" stroke-width="1.4"/>
+              <path d="M0 60 H48 L60 60 L70 36 L80 82 L90 52 L98 60 H164 L174 60 L184 24 L194 94 L204 48 L212 60 H282 L292 60 L302 38 L312 80 L322 54 L330 60 H420"
+                stroke="#E97A5E" stroke-width="2" stroke-linecap="round" class="wave-trace"/>
+              <circle cx="184" cy="24" r="4" fill="#7FB685" class="wave-ping"/>
+              <text x="12" y="18" fill="#7FB685" font-family="JetBrains Mono, monospace" font-size="8.5">PROBE HEALTH · NOMINAL</text>
+              <text x="278" y="18" fill="#B3B0A7" font-family="JetBrains Mono, monospace" font-size="8.5">AUTO-RECOVERY ARMED</text>
+            </svg>
+            <div class="proc-kpis">
+              <div class="proc-kpi">
+                <span class="mono">UPTIME</span>
+                <b>99.94%</b>
+              </div>
+              <div class="proc-kpi">
+                <span class="mono">WATCHDOGS</span>
+                <b>18 active</b>
+              </div>
+              <div class="proc-kpi">
+                <span class="mono">BACKUPS</span>
+                <b>Daily · OK</b>
+              </div>
+              <div class="proc-kpi">
+                <span class="mono">DECISION LOG</span>
+                <b>Entry #42</b>
+              </div>
+            </div>
+          </div>
+          <figcaption class="mono">04 — Probes, backups &amp; decision log</figcaption>
+        </figure>
+
       </div>
     </div>
   </div>
