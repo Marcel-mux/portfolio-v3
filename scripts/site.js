@@ -290,7 +290,7 @@
       lbVideo.setAttribute('aria-label', vid.getAttribute('aria-label') || '');
       const resumeAt = Number.isFinite(vid.currentTime) ? vid.currentTime : 0;
       const playLb = () => {
-        if (resumeAt > 0.1 && resumeAt < (lbVideo.duration || 6)) {
+        if (resumeAt > 0.1 && resumeAt < (lbVideo.duration || 9)) {
           try { lbVideo.currentTime = resumeAt; } catch (_) {}
         }
         const p = lbVideo.play();
