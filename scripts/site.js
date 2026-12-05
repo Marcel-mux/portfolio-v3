@@ -284,25 +284,35 @@
       const qx = gsap.quickTo(c, 'x', { duration: 0.4, ease: 'power3.out' });
       const qy = gsap.quickTo(c, 'y', { duration: 0.4, ease: 'power3.out' });
       addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') {
+          c.classList.remove('is-on', 'is-hover', 'is-media', 'is-pointer');
+          return;
+        }
         c.classList.add('is-on');
         qx(e.clientX); qy(e.clientY);
+      }, { passive: true });
+      addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') c.classList.remove('is-on', 'is-hover', 'is-media', 'is-pointer');
       }, { passive: true });
 
       const sel = 'a,button,input,[data-cursor]';
       document.addEventListener('pointerover', e => {
+        if (e.pointerType === 'touch') return;
         const el = e.target.closest(sel);
         if (!el) return;
+        const hasLabel = !!(el.dataset.cursor && el.dataset.cursor.trim());
         const media = el.matches('[data-cursor]:not(a):not(button):not(input)');
         if (label) label.textContent = el.dataset.cursor || '';
-        c.classList.toggle('is-media', media && !!el.dataset.cursor);
-        c.classList.toggle('is-hover', !(media && el.dataset.cursor));
+        c.classList.toggle('is-media', media && hasLabel);
+        c.classList.toggle('is-hover', !media && hasLabel);
+        c.classList.toggle('is-pointer', !hasLabel);
       });
       document.addEventListener('pointerout', e => {
         const el = e.target.closest(sel);
         if (!el) return;
         const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(sel);
         if (to === el) return;
-        c.classList.remove('is-hover', 'is-media');
+        c.classList.remove('is-hover', 'is-media', 'is-pointer');
       });
     }
     $$('[data-magnetic]').forEach(el => {
@@ -376,6 +386,7 @@
      --------------------------------------------------------- */
   const hero = $('.hero');
   const heroStage = $('#heroStage');
+  const heroMediaEl = $('#heroMedia');
   const heroMediaImg = $('.hero-media img');
   const hudPlate = $('.hud-plate');
 
@@ -385,7 +396,7 @@
       const heroTL = gsap.timeline({
         scrollTrigger: {
           trigger: hero, start: 'top top', end: '+=110%',
-          pin: true, scrub: true, anticipatePin: 1
+          pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true
         }
       });
       heroTL
@@ -393,7 +404,16 @@
         .to('.hero-copy', { yPercent: -42, autoAlpha: 0, duration: 0.58, ease: 'none' }, 0)
         .to('.hero-rail', { yPercent: 24, autoAlpha: 0, duration: 0.5, ease: 'none' }, 0)
         .to('.hero-foot', { yPercent: 28, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
-        .to('.hero-media', { xPercent: -74, yPercent: 10, scale: 1.02, duration: 1, ease: 'none' }, 0)
+        .to(heroMediaEl, {
+          x: () => {
+            if (!heroMediaEl || !heroStage) return 0;
+            const st = heroStage.getBoundingClientRect();
+            const mr = heroMediaEl.getBoundingClientRect();
+            const curX = Number(gsap.getProperty(heroMediaEl, 'x')) || 0;
+            return (st.left + st.width / 2) - (mr.left - curX + mr.width / 2);
+          },
+          yPercent: 6, scale: 1.02, duration: 1, ease: 'none'
+        }, 0)
         .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0)
         .to('.card-labels', { autoAlpha: 1, duration: 0.4, ease: 'none' }, 0.58);
     });
@@ -455,7 +475,7 @@
   if (ft) {
     const words = ft.textContent.trim().split(/\s+/);
     ft.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
-    gsap.timeline({ scrollTrigger: { trigger: ft, start: 'top 84%', end: 'bottom 48%', scrub: 0.35 } })
+    gsap.timeline({ scrollTrigger: { trigger: ft, start: 'top 84%', end: 'bottom 64%', scrub: 0.35 } })
       .to($$('.w', ft), { color: '#161614', stagger: 0.1, ease: 'none' });
   }
 

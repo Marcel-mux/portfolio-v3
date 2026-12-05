@@ -385,8 +385,10 @@
   }
 
   /* ---------- C. process: rotating calibration ring + live cycle timer ---------- */
+  var ps = $('#processStage');
   var pm = $('#processMedia');
-  if (pm) {
+  var pHost = ps || pm;
+  if (pHost) {
     var tk = '';
     for (var q = 0; q < 60; q++) {
       var aa = q * 6 * Math.PI / 180;
@@ -400,11 +402,11 @@
       '</svg>'
     );
     ring.setAttribute('aria-hidden', 'true');
-    pm.insertBefore(ring, pm.firstChild);
+    pHost.insertBefore(ring, pHost.firstChild);
 
     var timer = el('div', 'lv-timer lv-a mono', 'Telemetry <b data-h="timer">00:00</b>');
     timer.setAttribute('aria-hidden', 'true');
-    pm.appendChild(timer);
+    pHost.appendChild(timer);
     var tb = $('b', timer), ts = 0, tint = 0;
     function tTick() {
       ts = (ts + 1) % 3600;

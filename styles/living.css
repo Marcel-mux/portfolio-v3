@@ -198,16 +198,16 @@
 .card:nth-child(4) .card-scan { animation-delay: -3.6s; }
 .card:nth-child(5) .card-scan { animation-delay: -4.8s; }
 .card:nth-child(6) .card-scan { animation-delay: -6.0s; }
-.card-media img:not(.fit-device) {
+.card-media img:not(.fit-device):not(.fit-diagram) {
   animation: kb 22s ease-in-out infinite alternate;
 }
-.card:nth-child(2n) .card-media img:not(.fit-device) { animation-delay: -8s; animation-duration: 26s; }
+.card:nth-child(2n) .card-media img:not(.fit-device):not(.fit-diagram) { animation-delay: -8s; animation-duration: 26s; }
 .card:hover .card-media img { animation-play-state: paused; }
 .track-rail span { box-shadow: 0 0 0 0 rgba(200, 75, 49, .4); }
 
 /* ---------- 05 process: rotating calibration dial + live timer + shimmer ---------- */
 @media (min-width: 901px) {
-  .process-media { overflow: visible; }
+  .process-stage, .process-media { overflow: visible; }
 }
 .lv-ring {
   position: absolute; left: 50%; top: 50%;
@@ -220,18 +220,18 @@
 .lv-ring svg { width: 100%; height: 100%; overflow: visible; }
 .lv-ring .r1 { transform-origin: 50% 50%; animation: rot 64s linear infinite; }
 .lv-ring .r2 { transform-origin: 50% 50%; animation: rot 34s linear infinite reverse; }
+.process-media { z-index: 1; }
 .process-media figure { z-index: 1; }
-.process-media img { animation: kb 24s ease-in-out infinite alternate; }
-.process-media figure:nth-child(2n) img { animation-duration: 30s; animation-delay: -9s; }
+.process-media img { animation: none; }
 @keyframes kb {
   from { transform: scale(1) translate3d(0, 0, 0); }
   to { transform: scale(1.06) translate3d(-1%, 1%, 0); }
 }
 
 .lv-timer {
-  position: absolute; right: 12px; bottom: 12px; z-index: 3;
+  position: absolute; right: 12px; bottom: 10px; z-index: 3;
   display: inline-flex; gap: 8px; align-items: center;
-  background: rgba(22, 22, 20, .88);
+  background: rgba(22, 22, 20, .92);
   color: var(--text-on-dark);
   padding: 5px 10px; border-radius: var(--r-xs);
   font-size: 11px;
@@ -257,7 +257,8 @@
 }
 @media (max-width: 900px) {
   .lv-ring { width: 92%; opacity: .38; }
-  .lv-timer { right: 12px; top: 12px; bottom: auto; font-size: 11px; }
+  .process-stage { display: flex; flex-direction: column; gap: 10px; }
+  .lv-timer { position: static; align-self: flex-end; font-size: 11px; order: -1; }
 }
 
 /* ---------- 06 log: stacked cards living layer (Corvo 04 motifs) ---------- */
@@ -334,7 +335,7 @@
 }
 .lv-left::before {
   content: ""; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent-signal);
+  background: #E97A5E;
   animation: blink 1.5s ease-in-out infinite;
 }
 .lv-left b { color: #E97A5E; font-weight: 500; }

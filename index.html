@@ -228,7 +228,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open">
-          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy">
+          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Antigravity Gateway</h3>
@@ -262,7 +262,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open">
-          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy">
+          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Antigravity Guard</h3>
@@ -296,7 +296,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open">
-          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy">
+          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Tailscale Fleet</h3>
@@ -338,11 +338,13 @@
       </ol>
       <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
     </div>
-    <div class="process-media" id="processMedia">
-      <figure class="is-on"><img src="assets/img/antigravity-gateway-cli.png" width="900" height="900" alt="Remote CLI session executing an agent turn" loading="lazy"><figcaption class="mono">01 — Remote agent session, 04:12 WITA</figcaption></figure>
-      <figure><img src="assets/img/system-architecture.png" width="1680" height="1160" alt="Routing architecture diagram" loading="lazy"><figcaption class="mono">02 — Routing &amp; failover topology</figcaption></figure>
-      <figure><img src="assets/img/hermes-cockpit-settings-dark.png" width="576" height="1280" alt="Profile and gateway settings screen" loading="lazy"><figcaption class="mono">03 — Gateway configuration, build 214</figcaption></figure>
-      <figure><img src="assets/img/telegram-agents.jpg" width="576" height="1280" alt="Telegram forum topics running agent workloads" loading="lazy"><figcaption class="mono">04 — Production topics, 24/7 uptime</figcaption></figure>
+    <div class="process-stage" id="processStage">
+      <div class="process-media" id="processMedia">
+        <figure class="is-on"><img src="assets/img/antigravity-gateway-cli.png" width="900" height="900" alt="Remote CLI session executing an agent turn" loading="lazy"><figcaption class="mono">01 — Remote agent session, 04:12 WITA</figcaption></figure>
+        <figure><img src="assets/img/system-architecture.png" width="1680" height="1160" alt="Routing architecture diagram" loading="lazy"><figcaption class="mono">02 — Routing &amp; failover topology</figcaption></figure>
+        <figure><img src="assets/img/hermes-cockpit-settings-dark.png" width="576" height="1280" alt="Profile and gateway settings screen" loading="lazy" class="fit-device"><figcaption class="mono">03 — Gateway configuration, build 214</figcaption></figure>
+        <figure><img src="assets/img/telegram-agents.jpg" width="576" height="1280" alt="Telegram forum topics running agent workloads" loading="lazy" class="fit-device"><figcaption class="mono">04 — Production topics, 24/7 uptime</figcaption></figure>
+      </div>
     </div>
   </div>
 </section>
