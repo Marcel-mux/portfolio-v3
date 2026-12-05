@@ -8,8 +8,6 @@
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var root = document.documentElement;
-  var DESK = window.matchMedia('(min-width: 901px)').matches;
-  var FINE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
@@ -111,24 +109,29 @@
     }
   }
 
-  /* ---------- fast-scroll catchup (keep animations live during scroll) ---------- */
+  /* ---------- fast-scroll catchup (auto-unhooks once all reveals complete) ---------- */
   var rio = null;
+  var scrollTimer = 0;
   function sweepMissedReveals() {
+    var pending = $$('.lv-obs:not(.lv-in)');
+    if (!pending.length) {
+      window.removeEventListener('scroll', onScrollSweep);
+      return;
+    }
     var h = window.innerHeight || 800;
-    $$('.lv-obs:not(.lv-in)').forEach(function (e, i) {
-      var r = e.getBoundingClientRect();
-      if (r.top < h * 0.96) {
+    for (var i = 0; i < pending.length; i++) {
+      var e = pending[i];
+      if (e.getBoundingClientRect().top < h * 0.96) {
         if (rio) rio.unobserve(e);
         reveal(e, Math.min(i, 4) * 45);
       }
-    });
+    }
   }
-
-  var scrollTimer = 0;
-  window.addEventListener('scroll', function () {
+  function onScrollSweep() {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(sweepMissedReveals, 180);
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', onScrollSweep, { passive: true });
 
   /* ---------- kinetic bands ---------- */
   function band(words, rev) {
@@ -215,17 +218,6 @@
       barsEl.innerHTML = bars;
     }
 
-    var hud = $('#heroHud');
-    var spot = $('#hudSpot');
-    var HW = innerWidth, HH = innerHeight;
-    var sx = HW * 0.5, sy = HH * 0.4, tx = sx, ty = sy, lastPtr = 0;
-    window.addEventListener('resize', function () { HW = innerWidth; HH = innerHeight; });
-    if (FINE && spot) {
-      hero.addEventListener('pointermove', function (e) {
-        tx = e.clientX; ty = e.clientY; lastPtr = performance.now();
-      }, { passive: true });
-    }
-
     var clockEl = $('[data-h="clock"]');
     var clock2El = $('[data-h="clock2"]');
     var syncEl = $('[data-h="sync"]');
@@ -249,55 +241,52 @@
     if (svcEl) svcEl.textContent = '10';
     if (syncEl) syncEl.textContent = witaStr().slice(0, 5);
 
-    var t0 = performance.now(), lastTxt = 0, raf = 0;
-    function loop(t) {
-      raf = requestAnimationFrame(loop);
-      if (spot) {
-        if (!FINE || t - lastPtr > 2400) {
-          tx = HW * (0.55 + 0.28 * Math.sin(t / 5800));
-          ty = HH * (0.42 + 0.26 * Math.sin(t / 4100 + 1.2));
-        }
-        sx += (tx - sx) * 0.055;
-        sy += (ty - sy) * 0.055;
-        spot.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
-        if (hud) {
-          hud.style.setProperty('--hx', sx.toFixed(1) + 'px');
-          hud.style.setProperty('--hy', sy.toFixed(1) + 'px');
-        }
+    var bigTextNode = null;
+    if (bigEl) {
+      bigTextNode = document.createTextNode('99.86');
+      bigEl.textContent = '';
+      bigEl.appendChild(bigTextNode);
+      var pctEl = document.createElement('span');
+      pctEl.textContent = '%';
+      bigEl.appendChild(pctEl);
+    }
+
+    var t0 = performance.now(), hudTimer = 0, lastClockMin = '';
+    function tickHud() {
+      var s = (performance.now() - t0) / 1000;
+      var wt = witaStr();
+      if (clockEl) clockEl.textContent = wt;
+      var hm = wt.slice(0, 5);
+      if (clock2El && hm !== lastClockMin) {
+        lastClockMin = hm;
+        clock2El.textContent = hm;
       }
-      if (t - lastTxt > 120) {
-        lastTxt = t;
-        var s = (t - t0) / 1000;
-        var wt = witaStr();
-        if (clockEl) clockEl.textContent = wt;
-        if (clock2El) clock2El.textContent = wt.slice(0, 5);
-        if (bigEl) {
-          var v = 99.86 + 0.08 * Math.abs(Math.sin(s / 7.3));
-          bigEl.innerHTML = v.toFixed(2) + '<span>%</span>';
-        }
+      if (bigTextNode) {
+        var v = 99.86 + 0.08 * Math.abs(Math.sin(s / 7.3));
+        bigTextNode.nodeValue = v.toFixed(2);
       }
     }
+    tickHud();
     watch(hero,
-      function () { if (!raf) raf = requestAnimationFrame(loop); },
-      function () { cancelAnimationFrame(raf); raf = 0; }, '0px');
+      function () {
+        if (!hudTimer) {
+          tickHud();
+          hudTimer = setInterval(tickHud, 1000);
+        }
+      },
+      function () {
+        clearInterval(hudTimer);
+        hudTimer = 0;
+      }, '0px');
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-      else if (!raf && !hero.classList.contains('lv-off')) raf = requestAnimationFrame(loop);
+      if (document.hidden) {
+        clearInterval(hudTimer);
+        hudTimer = 0;
+      } else if (!hudTimer && !hero.classList.contains('lv-off')) {
+        tickHud();
+        hudTimer = setInterval(tickHud, 1000);
+      }
     });
-
-    // soften HUD gently as the hero window shrinks
-    var sT = false;
-    window.addEventListener('scroll', function () {
-      if (sT) return;
-      sT = true;
-      requestAnimationFrame(function () {
-        sT = false;
-        if (!hud) return;
-        var span = DESK ? HH * 1.6 : HH * 1.3;
-        var p = Math.min(1, window.scrollY / Math.max(1, span));
-        hud.style.opacity = Math.max(0.28, 1 - p * 0.72).toFixed(3);
-      });
-    }, { passive: true });
   }
 
   /* ---------- B. approach: viewfinder brackets ---------- */
@@ -377,8 +366,12 @@
       if (m.clientHeight > 0) scan.style.setProperty('--scan-h', m.clientHeight + 'px');
     });
   }
+  var scanResizeTimer = 0;
   syncScanHeights();
-  window.addEventListener('resize', syncScanHeights);
+  window.addEventListener('resize', function () {
+    clearTimeout(scanResizeTimer);
+    scanResizeTimer = setTimeout(syncScanHeights, 140);
+  }, { passive: true });
   window.addEventListener('load', syncScanHeights);
 
   /* ---------- safety net: ensure visible elements always show ---------- */

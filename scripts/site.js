@@ -229,23 +229,40 @@
   const cards = track ? $$('.card', track) : [];
   const navBtns = $$('.track-btn');
   let pinnedWorksST = null;
+  let lastRailW = -1;
+  let lastActiveIdx = -1;
+  let lastDisStart = null;
+  let lastDisEnd = null;
 
   function setRailProgress(progress, visibleRatio) {
     if (!rail) return;
     const w = Math.max(0.12, Math.min(1, visibleRatio || (1 / Math.max(1, cards.length))));
     const clamped = Math.max(0, Math.min(1, progress));
-    rail.style.width = (w * 100) + '%';
-    rail.style.transform = `translateX(${clamped * (100 / w - 100)}%)`;
+    if (Math.abs(w - lastRailW) > 0.001) {
+      lastRailW = w;
+      rail.style.width = (w * 100) + '%';
+    }
+    rail.style.transform = `translate3d(${clamped * (100 / w - 100)}%, 0, 0)`;
   }
 
   function highlightActiveCard(progress) {
     if (!cards.length) return;
     const idx = Math.min(cards.length - 1, Math.max(0, Math.round(progress * (cards.length - 1))));
-    cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
-    navBtns.forEach(btn => {
-      const dir = Number(btn.dataset.trackDir);
-      btn.disabled = (dir < 0 && progress <= 0.02) || (dir > 0 && progress >= 0.98);
-    });
+    if (idx !== lastActiveIdx) {
+      if (lastActiveIdx >= 0 && cards[lastActiveIdx]) cards[lastActiveIdx].classList.remove('is-active');
+      cards[idx].classList.add('is-active');
+      lastActiveIdx = idx;
+    }
+    const disStart = progress <= 0.02;
+    const disEnd = progress >= 0.98;
+    if (disStart !== lastDisStart || disEnd !== lastDisEnd) {
+      lastDisStart = disStart;
+      lastDisEnd = disEnd;
+      navBtns.forEach(btn => {
+        const dir = Number(btn.dataset.trackDir);
+        btn.disabled = (dir < 0 && disStart) || (dir > 0 && disEnd);
+      });
+    }
   }
 
   if (track) {
@@ -281,8 +298,12 @@
       if (e.key === 'ArrowLeft') { stepTrack(-1); e.preventDefault(); }
     });
 
+    let railResizeT = 0;
     track.addEventListener('scroll', syncNativeRail, { passive: true });
-    addEventListener('resize', syncNativeRail);
+    addEventListener('resize', () => {
+      clearTimeout(railResizeT);
+      railResizeT = setTimeout(syncNativeRail, 120);
+    }, { passive: true });
     syncNativeRail();
   }
 
@@ -296,6 +317,7 @@
   const processMedia = $('#processMedia');
   let pinnedProcessST = null;
   let suppressMediaSyncUntil = 0;
+  let currentActiveStep = -1;
 
   function scrollProcessMediaTo(idx) {
     if (!processMedia || !figs[idx] || matchMedia('(min-width: 901px)').matches) return;
@@ -306,13 +328,16 @@
 
   function setActiveStep(idx, opts) {
     const safeIdx = Math.max(0, Math.min(steps.length - 1, idx));
-    steps.forEach((st, i) => st.classList.toggle('is-on', i === safeIdx));
-    figs.forEach((f, i) => f.classList.toggle('is-on', i === safeIdx));
-    procPills.forEach((p, i) => {
-      const on = i === safeIdx;
-      p.classList.toggle('is-on', on);
-      p.setAttribute('aria-selected', String(on));
-    });
+    if (safeIdx !== currentActiveStep) {
+      currentActiveStep = safeIdx;
+      steps.forEach((st, i) => st.classList.toggle('is-on', i === safeIdx));
+      figs.forEach((f, i) => f.classList.toggle('is-on', i === safeIdx));
+      procPills.forEach((p, i) => {
+        const on = i === safeIdx;
+        p.classList.toggle('is-on', on);
+        p.setAttribute('aria-selected', String(on));
+      });
+    }
     if (bar && (!pinnedProcessST || !matchMedia('(min-width: 901px)').matches)) {
       bar.style.transform = `scaleX(${(safeIdx + 1) / steps.length})`;
     }
@@ -435,13 +460,14 @@
   if (!hasGsap) return;
 
   gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ force3D: true });
   root.classList.add('pin');
 
   /* ---------------------------------------------------------
      Lenis smooth scroll
      --------------------------------------------------------- */
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.10, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -451,15 +477,26 @@
      nav hide/show
      --------------------------------------------------------- */
   let lastY = 0;
+  let isNavScrolled = false;
+  let isNavHidden = false;
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: s => {
       const y = s.scroll();
       if (nav) {
-        nav.classList.toggle('is-scrolled', y > 40);
+        const sc = y > 40;
+        if (sc !== isNavScrolled) {
+          isNavScrolled = sc;
+          nav.classList.toggle('is-scrolled', sc);
+        }
         if (!root.classList.contains('menu-open')) {
-          if (y > lastY + 4 && y > 300) nav.classList.add('nav-hide');
-          else if (y < lastY - 4) nav.classList.remove('nav-hide');
+          if (y > lastY + 4 && y > 300 && !isNavHidden) {
+            isNavHidden = true;
+            nav.classList.add('nav-hide');
+          } else if (y < lastY - 4 && isNavHidden) {
+            isNavHidden = false;
+            nav.classList.remove('nav-hide');
+          }
         }
       }
       lastY = y;
@@ -474,7 +511,11 @@
   gsap.set('.hero-br b', { scale: 1.35, autoAlpha: 0 });
   gsap.set('.nav', { autoAlpha: 0 });
 
-  gsap.timeline({ delay: 0.08, defaults: { ease: 'expo.out' } })
+  gsap.timeline({
+    delay: 0.08,
+    defaults: { ease: 'expo.out' },
+    onComplete: () => gsap.set('.hl-inner', { clearProps: 'willChange' })
+  })
     .to('.nav', { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0)
     .to('.kicker', { autoAlpha: 1, y: 0, duration: 0.7 }, 0.12)
     .to('.hl-inner', { yPercent: 0, duration: 1.05, stagger: 0.09 }, 0.06)
@@ -519,6 +560,7 @@
           yPercent: 6, scale: 1.02, duration: 1, ease: 'none'
         }, 0)
         .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+        .to('#heroHud', { opacity: 0.28, duration: 1, ease: 'none' }, 0)
         .to('.card-labels', { autoAlpha: 1, duration: 0.4, ease: 'none' }, 0.58);
     });
     heroMM.add('(max-width: 900px)', () => {
@@ -534,6 +576,7 @@
         .to('.hero-foot', { yPercent: 28, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
         .to('.hero-media', { yPercent: -36, scale: 1.04, duration: 1, ease: 'none' }, 0)
         .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+        .to('#heroHud', { opacity: 0.28, duration: 1, ease: 'none' }, 0)
         .to('.card-labels', { autoAlpha: 1, duration: 0.4, ease: 'none' }, 0.58);
     });
   }
@@ -544,10 +587,21 @@
     const qmy = gsap.quickTo(heroMediaImg, 'y', { duration: 1.4, ease: 'power3.out' });
     const qpx = hudPlate ? gsap.quickTo(hudPlate, 'x', { duration: 1.8, ease: 'power3.out' }) : null;
     const qpy = hudPlate ? gsap.quickTo(hudPlate, 'y', { duration: 1.8, ease: 'power3.out' }) : null;
+    let heroW = window.innerWidth || 1280;
+    let heroH = window.innerHeight || 800;
+    let heroTop = 0;
+    const syncHeroBox = () => {
+      heroW = hero.clientWidth || window.innerWidth || 1280;
+      heroH = hero.clientHeight || window.innerHeight || 800;
+    };
+    hero.addEventListener('pointerenter', () => {
+      syncHeroBox();
+      heroTop = hero.getBoundingClientRect().top;
+    }, { passive: true });
+    ScrollTrigger.addEventListener('refresh', syncHeroBox);
     hero.addEventListener('pointermove', e => {
-      const r = hero.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5;
-      const ny = (e.clientY - r.top) / r.height - 0.5;
+      const nx = e.clientX / heroW - 0.5;
+      const ny = (e.clientY - heroTop) / heroH - 0.5;
       qmx(nx * -12);
       qmy(ny * -8);
       if (qpx) qpx(nx * 18);
@@ -597,23 +651,29 @@
   if (track) {
     const worksMM = gsap.matchMedia();
     worksMM.add('(min-width: 769px)', () => {
-      const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      let cachedDist = 0;
+      let cachedRatio = 1;
+      const measureDist = () => {
+        const cw = document.documentElement.clientWidth;
+        cachedDist = Math.max(0, track.scrollWidth - cw);
+        cachedRatio = cachedDist > 0 ? cw / (cachedDist + cw) : 1;
+        return cachedDist;
+      };
+      measureDist();
       const tween = gsap.to(track, {
-        x: () => -dist(),
+        x: () => -measureDist(),
         ease: 'none',
         scrollTrigger: {
           trigger: '.works',
           start: 'top top',
-          end: () => '+=' + Math.max(1, dist()),
+          end: () => '+=' + Math.max(1, measureDist()),
           pin: true,
           scrub: 1,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onRefresh: () => measureDist(),
           onUpdate: self => {
-            const d = dist();
-            const cw = document.documentElement.clientWidth;
-            const ratio = d > 0 ? cw / (d + cw) : 1;
-            setRailProgress(self.progress, ratio);
+            setRailProgress(self.progress, cachedRatio);
             highlightActiveCard(self.progress);
           }
         }
@@ -653,24 +713,25 @@
 
   /* ---------------------------------------------------------
      log: sticky stacked cards — previous card recedes under next
-     (Corvo 04 style, active on desktop & mobile)
+     (GPU compositor transform + opacity dim overlay, zero filter repaints)
      --------------------------------------------------------- */
   const logCards = $$('#logStack .log-card');
   if (logCards.length > 1) {
     logCards.forEach((c, i) => {
       if (i === logCards.length - 1) return;
-      gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, {
-        scale: 0.93,
-        filter: 'brightness(0.84)',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: logCards[i + 1],
-          start: 'top 92%',
-          end: 'top 24%',
-          scrub: true,
-          invalidateOnRefresh: true
-        }
-      });
+      const dim = document.createElement('span');
+      dim.className = 'log-dim';
+      dim.setAttribute('aria-hidden', 'true');
+      c.appendChild(dim);
+      const st = {
+        trigger: logCards[i + 1],
+        start: 'top 92%',
+        end: 'top 24%',
+        scrub: true,
+        invalidateOnRefresh: true
+      };
+      gsap.fromTo(c, { scale: 1 }, { scale: 0.93, ease: 'none', scrollTrigger: st });
+      gsap.fromTo(dim, { opacity: 0 }, { opacity: 0.18, ease: 'none', scrollTrigger: st });
     });
   }
 

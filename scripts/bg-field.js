@@ -56,6 +56,13 @@
   /* ---------- pre-allocated scratch buffers (zero GC churn) ---------- */
   var ptsX = new Float32Array(MAX_SEG + 1);
   var ptsY = new Float32Array(MAX_SEG + 1);
+  var _ptX = 0;
+  var _ptY = 0;
+  var localRipplesPool = [];
+  for (var _rp = 0; _rp < MAX_RIPPLES; _rp++) {
+    localRipplesPool.push({ lx: 0, ly: 0, rad: 0, fade: 0, amp: 0 });
+  }
+  var pulseRibbonIdx = new Int8Array(6);
 
   /* ---------- palette definitions (Editorial-Technical Minimalism) ---------- */
   var PALETTES = {
@@ -117,6 +124,48 @@
     }
   };
 
+  /* ---------- pre-rendered plume sprites & ribbon color cache ---------- */
+  var plumeSprites = { light: [], dark: [] };
+  function buildPlumeSprites(theme) {
+    var list = PALETTES[theme].plumes;
+    var out = plumeSprites[theme];
+    for (var i = 0; i < list.length; i++) {
+      var c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      var pctx = c.getContext('2d');
+      var g = pctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, list[i].r0);
+      g.addColorStop(0.46, list[i].r1);
+      g.addColorStop(1, list[i].r2);
+      pctx.fillStyle = g;
+      pctx.fillRect(0, 0, 128, 128);
+      out.push(c);
+    }
+  }
+  buildPlumeSprites('light');
+  buildPlumeSprites('dark');
+
+  var NEAR_BUCKETS = 10;
+  var RIBBON_STYLE_CACHE = {};
+  function getRibbonStroke(isDark, isAccent, u, focusNear) {
+    var uIdx = Math.round(u * 20);
+    var nIdx = Math.min(NEAR_BUCKETS, Math.max(0, Math.round(focusNear * NEAR_BUCKETS)));
+    var key = (isDark ? 1000 : 0) + (isAccent ? 500 : 0) + uIdx * 16 + nIdx;
+    var cached = RIBBON_STYLE_CACHE[key];
+    if (cached) return cached;
+    var uNorm = uIdx / 20;
+    var nNorm = nIdx / NEAR_BUCKETS;
+    var rgb = isAccent ? (isDark ? PALETTES.dark.ribbonAccent : PALETTES.light.ribbonAccent)
+                       : (isDark ? PALETTES.dark.ribbonInk : PALETTES.light.ribbonInk);
+    var a = isDark
+      ? (isAccent ? (0.20 + uNorm * 0.20 + nNorm * 0.14) : (0.075 + uNorm * 0.095 + nNorm * 0.06))
+      : (isAccent ? (0.095 + uNorm * 0.095 + nNorm * 0.075) : (0.048 + uNorm * 0.06 + nNorm * 0.04));
+    cached = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
+    RIBBON_STYLE_CACHE[key] = cached;
+    return cached;
+  }
+
   /* ---------- ripple helpers ---------- */
   function spawnRipple(vx, vy, amp) {
     var maxR = Math.min(state.vw, state.vh) * 0.48 + 120;
@@ -163,7 +212,7 @@
       : s.canvas.getBoundingClientRect();
     var w = Math.max(1, Math.round(rect.width));
     var h = Math.max(1, Math.round(rect.height));
-    var cap = w < 768 ? 1.5 : 1.75;
+    var cap = w < 768 ? 1.25 : 1.5;
     var dpr = Math.min(window.devicePixelRatio || 1, cap);
     if (s.w !== w || s.h !== h || s.dpr !== dpr) {
       s.w = w;
@@ -263,58 +312,42 @@
     var focusR = Math.min(W, H) * (isMobile ? 0.34 : 0.27);
     var ptrBoost = Math.min(1, state.ptrSpeed * 0.032);
 
-    // Precompute active ripples in local coordinates
-    var localRipples = [];
-    for (var ri = 0; ri < state.ripples.length; ri++) {
+    // Precompute active ripples in local coordinates (zero heap allocations)
+    var rippleCount = 0;
+    for (var ri = 0; ri < state.ripples.length && ri < MAX_RIPPLES; ri++) {
       var r = state.ripples[ri];
       var age = t - r.born;
       if (age < 0 || age > r.dur) continue;
       var prog = age / r.dur;
       var eased = 1 - Math.pow(1 - prog, 3);
-      localRipples.push({
-        lx: r.vx - s.rectLeft,
-        ly: r.vy - s.rectTop,
-        rad: eased * r.maxR,
-        fade: (1 - prog) * (1 - prog * 0.35),
-        amp: r.amp
-      });
+      var slot = localRipplesPool[rippleCount++];
+      slot.lx = r.vx - s.rectLeft;
+      slot.ly = r.vy - s.rectTop;
+      slot.rad = eased * r.maxR;
+      slot.fade = (1 - prog) * (1 - prog * 0.35);
+      slot.amp = r.amp;
     }
-    var rippleCount = localRipples.length;
 
     ctx.clearRect(0, 0, W, H);
 
-    /* ---- LAYER 1: Volumetric Atmospheric Light Plumes ---- */
+    /* ---- LAYER 1: Pre-rendered Atmospheric Plume Blits ---- */
+    var sprites = plumeSprites[s.theme];
     var maxDim = Math.max(W, H);
     // Plume A: warm terracotta / ember horizon body
     var pAx = W * (0.76 + 0.14 * Math.sin(t * 0.18 + 0.6)) + (fx - W * 0.5) * 0.06;
     var pAy = H * (0.24 + 0.16 * Math.cos(t * 0.15)) + (fy - H * 0.5) * 0.05;
     var pAr = maxDim * (isMobile ? 0.68 : 0.52);
-    var gA = ctx.createRadialGradient(pAx, pAy, 0, pAx, pAy, pAr);
-    gA.addColorStop(0, pal.plumes[0].r0);
-    gA.addColorStop(0.45, pal.plumes[0].r1);
-    gA.addColorStop(1, pal.plumes[0].r2);
-    ctx.fillStyle = gA;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(sprites[0], pAx - pAr, pAy - pAr, pAr * 2, pAr * 2);
 
     // Plume B: warm stone / bronze counterbalance body
     var pBx = W * (0.22 + 0.15 * Math.cos(t * 0.13 + 1.4)) - (fx - W * 0.5) * 0.04;
     var pBy = H * (0.76 + 0.14 * Math.sin(t * 0.16 + 0.8)) - (fy - H * 0.5) * 0.04;
     var pBr = maxDim * (isMobile ? 0.66 : 0.50);
-    var gB = ctx.createRadialGradient(pBx, pBy, 0, pBx, pBy, pBr);
-    gB.addColorStop(0, pal.plumes[1].r0);
-    gB.addColorStop(0.48, pal.plumes[1].r1);
-    gB.addColorStop(1, pal.plumes[1].r2);
-    ctx.fillStyle = gB;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(sprites[1], pBx - pBr, pBy - pBr, pBr * 2, pBr * 2);
 
     // Plume C: interactive / autonomous focus light pool
     var pCr = Math.min(W, H) * (isMobile ? 0.54 : 0.42);
-    var gC = ctx.createRadialGradient(fx, fy, 0, fx, fy, pCr);
-    gC.addColorStop(0, pal.plumes[2].r0);
-    gC.addColorStop(0.48, pal.plumes[2].r1);
-    gC.addColorStop(1, pal.plumes[2].r2);
-    ctx.fillStyle = gC;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(sprites[2], fx - pCr, fy - pCr, pCr * 2, pCr * 2);
 
     /* ---- LAYER 2: Warped Architectural Drafting Lattice & Registration Crosshairs ---- */
     var gridStep = isMobile ? 64 : 84;
@@ -384,12 +417,17 @@
           lit = Math.pow(1 - Math.sqrt(cd2) / crossRadius, 1.5);
         }
         for (var rk = 0; rk < rippleCount; rk++) {
-          var rpp = localRipples[rk];
-          var rdist = Math.hypot(cx - rpp.lx, cy - rpp.ly);
-          var rdiff = Math.abs(rdist - rpp.rad);
-          if (rdiff < 46) {
-            var rlit = (1 - rdiff / 46) * rpp.fade * 0.9;
-            if (rlit > lit) lit = rlit;
+          var rpp = localRipplesPool[rk];
+          var rxDiff = cx - rpp.lx;
+          var ryDiff = cy - rpp.ly;
+          var reach = rpp.rad + 46;
+          if (rxDiff > -reach && rxDiff < reach && ryDiff > -reach && ryDiff < reach) {
+            var rdist = Math.sqrt(rxDiff * rxDiff + ryDiff * ryDiff);
+            var rdiff = Math.abs(rdist - rpp.rad);
+            if (rdiff < 46) {
+              var rlit = (1 - rdiff / 46) * rpp.fade * 0.9;
+              if (rlit > lit) lit = rlit;
+            }
           }
         }
         if (lit > 0.08) {
@@ -421,13 +459,13 @@
     var topMargin = H * (s.mode === 'hero' ? 0.12 : 0.08);
     var spanH = H * (s.mode === 'hero' ? 0.92 : 0.94);
 
-    // Map each pulse to its nearest ribbon index once per frame
-    var pulseRibbonMap = {};
+    // Map each pulse to its nearest ribbon index once per frame (typed buffer)
     for (var pi = 0; pi < PULSES.length; pi++) {
       var rIdx = Math.min(ribbonCount - 1, Math.max(0, Math.round(PULSES[pi].ribbonFrac * (ribbonCount - 1))));
-      if (!pulseRibbonMap[rIdx]) pulseRibbonMap[rIdx] = [];
-      pulseRibbonMap[rIdx].push(PULSES[pi]);
+      pulseRibbonIdx[pi] = rIdx;
     }
+
+    var focusSpanInv = 1 / (H * 0.34);
 
     for (var i = 0; i < ribbonCount; i++) {
       var u = ribbonCount > 1 ? i / (ribbonCount - 1) : 0.5;
@@ -443,7 +481,7 @@
         var px = -24 + nx * (W + 48);
         var py = evalFieldY(
           px, nx, baseY, u, t, scrollPhase, energy,
-          fx, fy, focusR, ptrBoost, localRipples, rippleCount, tiltAmp
+          fx, fy, focusR, ptrBoost, localRipplesPool, rippleCount, tiltAmp
         );
         ptsX[j] = px;
         ptsY[j] = py;
@@ -451,7 +489,7 @@
         if (py > maxY) maxY = py;
       }
 
-      // Build smooth quadratic midpoint spline path
+      // Build smooth quadratic midpoint spline path ONCE
       ctx.beginPath();
       ctx.moveTo(ptsX[0], ptsY[0]);
       for (var k = 1; k < segCount; k++) {
@@ -461,10 +499,16 @@
       }
       ctx.lineTo(ptsX[segCount], ptsY[segCount]);
 
-      // Translucent architectural depth veil beneath structural ridges
+      // Dynamic alpha & thickness modulated by depth & focus proximity
+      var fNorm = (baseY - fy) * focusSpanInv;
+      var focusNear = Math.exp(-(fNorm * fNorm));
+      ctx.strokeStyle = getRibbonStroke(isDark, isAccentRibbon, u, focusNear);
+      ctx.lineWidth = (isAccentRibbon ? (isDark ? 1.05 : 0.9) : 0.72) + u * 0.42 + focusNear * 0.22;
+      ctx.stroke();
+
+      // Translucent architectural depth veil filled directly from existing spline path
       if (hasVeil) {
         var veilDepth = 64 + u * 54;
-        ctx.save();
         ctx.lineTo(ptsX[segCount], maxY + veilDepth);
         ctx.lineTo(ptsX[0], maxY + veilDepth);
         ctx.closePath();
@@ -473,42 +517,19 @@
         vGrad.addColorStop(1, pal.veilZero);
         ctx.fillStyle = vGrad;
         ctx.fill();
-        ctx.restore();
-
-        // Re-trace open contour spline for crisp top stroke
-        ctx.beginPath();
-        ctx.moveTo(ptsX[0], ptsY[0]);
-        for (var k2 = 1; k2 < segCount; k2++) {
-          var mX2 = (ptsX[k2] + ptsX[k2 + 1]) * 0.5;
-          var mY2 = (ptsY[k2] + ptsY[k2 + 1]) * 0.5;
-          ctx.quadraticCurveTo(ptsX[k2], ptsY[k2], mX2, mY2);
-        }
-        ctx.lineTo(ptsX[segCount], ptsY[segCount]);
       }
 
-      // Dynamic alpha & thickness modulated by depth & focus proximity
-      var focusNear = Math.exp(-Math.pow((baseY - fy) / (H * 0.34), 2));
-      var rgb = isAccentRibbon ? pal.ribbonAccent : pal.ribbonInk;
-      var baseAlpha = isDark
-        ? (isAccentRibbon ? (0.20 + u * 0.20 + focusNear * 0.14) : (0.075 + u * 0.095 + focusNear * 0.06))
-        : (isAccentRibbon ? (0.095 + u * 0.095 + focusNear * 0.075) : (0.048 + u * 0.06 + focusNear * 0.04));
-
-      ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + baseAlpha.toFixed(3) + ')';
-      ctx.lineWidth = (isAccentRibbon ? (isDark ? 1.05 : 0.9) : 0.72) + u * 0.42 + focusNear * 0.22;
-      ctx.stroke();
-
       /* ---- LAYER 4: Travelling Telemetry Signal Streaks along host ribbon ---- */
-      var hostPulses = pulseRibbonMap[i];
-      if (hostPulses) {
-        for (var hp = 0; hp < hostPulses.length; hp++) {
-          drawSignalStreak(ctx, hostPulses[hp], ptsX, ptsY, segCount, pal);
+      for (var hp = 0; hp < PULSES.length; hp++) {
+        if (pulseRibbonIdx[hp] === i) {
+          drawSignalStreak(ctx, PULSES[hp], ptsX, ptsY, segCount, pal);
         }
       }
     }
 
     /* ---- LAYER 5: Expanding Interactive Architectural Ripple Rings ---- */
     for (var rj = 0; rj < rippleCount; rj++) {
-      var rpDraw = localRipples[rj];
+      var rpDraw = localRipplesPool[rj];
       if (rpDraw.rad < 4) continue;
       ctx.save();
       ctx.globalAlpha = rpDraw.fade * rpDraw.amp;
@@ -534,14 +555,12 @@
   }
 
   function sampleRibbonPoint(ptsXArr, ptsYArr, segCount, frac) {
-    var clamped = Math.max(0, Math.min(1, frac));
+    var clamped = frac < 0 ? 0 : (frac > 1 ? 1 : frac);
     var fIdx = clamped * segCount;
     var i0 = Math.min(segCount - 1, Math.floor(fIdx));
     var fracSeg = fIdx - i0;
-    return {
-      x: ptsXArr[i0] + (ptsXArr[i0 + 1] - ptsXArr[i0]) * fracSeg,
-      y: ptsYArr[i0] + (ptsYArr[i0 + 1] - ptsYArr[i0]) * fracSeg
-    };
+    _ptX = ptsXArr[i0] + (ptsXArr[i0 + 1] - ptsXArr[i0]) * fracSeg;
+    _ptY = ptsYArr[i0] + (ptsYArr[i0 + 1] - ptsYArr[i0]) * fracSeg;
   }
 
   function drawSignalStreak(ctx, pulse, ptsXArr, ptsYArr, segCount, pal) {
@@ -549,21 +568,23 @@
     var tail = head - pulse.dir * pulse.len;
     if ((head < -0.05 && tail < -0.05) || (head > 1.05 && tail > 1.05)) return;
 
-    var steps = 12;
-    var pHead = sampleRibbonPoint(ptsXArr, ptsYArr, segCount, head);
-    var pTail = sampleRibbonPoint(ptsXArr, ptsYArr, segCount, tail);
+    var steps = 10;
+    sampleRibbonPoint(ptsXArr, ptsYArr, segCount, head);
+    var headX = _ptX, headY = _ptY;
+    sampleRibbonPoint(ptsXArr, ptsYArr, segCount, tail);
+    var tailX = _ptX, tailY = _ptY;
 
     // Outer soft radiant trail
-    var gGlow = ctx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
+    var gGlow = ctx.createLinearGradient(tailX, tailY, headX, headY);
     gGlow.addColorStop(0, pulse.accent ? pal.pulseTailAccent : pal.pulseTailInk);
     gGlow.addColorStop(1, pulse.accent ? pal.pulseGlowAccent : pal.pulseGlowInk);
 
     ctx.beginPath();
     for (var s = 0; s <= steps; s++) {
       var f = tail + (head - tail) * (s / steps);
-      var pt = sampleRibbonPoint(ptsXArr, ptsYArr, segCount, f);
-      if (s === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
+      sampleRibbonPoint(ptsXArr, ptsYArr, segCount, f);
+      if (s === 0) ctx.moveTo(_ptX, _ptY);
+      else ctx.lineTo(_ptX, _ptY);
     }
     ctx.strokeStyle = gGlow;
     ctx.lineWidth = 4.5;
@@ -571,7 +592,7 @@
     ctx.stroke();
 
     // Crisp core streak
-    var gCore = ctx.createLinearGradient(pTail.x, pTail.y, pHead.x, pHead.y);
+    var gCore = ctx.createLinearGradient(tailX, tailY, headX, headY);
     gCore.addColorStop(0, pulse.accent ? pal.pulseTailAccent : pal.pulseTailInk);
     gCore.addColorStop(0.7, pulse.accent ? pal.pulseHeadAccent : pal.pulseHeadInk);
     gCore.addColorStop(1, pulse.accent ? pal.pulseHeadAccent : pal.pulseHeadInk);
@@ -583,14 +604,14 @@
     if (head > 0.01 && head < 0.99) {
       ctx.fillStyle = pulse.accent ? pal.pulseHeadAccent : pal.pulseHeadInk;
       ctx.beginPath();
-      ctx.arc(pHead.x, pHead.y, pulse.accent ? 2.0 : 1.5, 0, Math.PI * 2);
+      ctx.arc(headX, headY, pulse.accent ? 2.0 : 1.5, 0, Math.PI * 2);
       ctx.fill();
 
       if (pulse.accent) {
         ctx.strokeStyle = pal.pulseGlowAccent;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(pHead.x, pHead.y, 6.5, 0, Math.PI * 2);
+        ctx.arc(headX, headY, 6.5, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
@@ -625,7 +646,7 @@
         }
       }
       refreshRects();
-    }, { rootMargin: '140px 0px' });
+    }, { rootMargin: '20px 0px' });
     if (heroSec) visIO.observe(heroSec);
     if (contactSec) visIO.observe(contactSec);
   } else {
@@ -696,9 +717,17 @@
     state.scrollEnergy = Math.min(1.6, Math.abs(state.scrollVel) * 0.048);
     state.scrollPhase += dt * 0.04 + dY * 0.00125;
 
-    // Refresh bounding rects when scrolling so non-fixed canvases stay aligned with pointer/ripples
-    if (Math.abs(dY) > 0.1 || state.scrollEnergy > 0.02) {
-      refreshRects();
+    // Sync rects only for visible non-fixed canvases during active scroll
+    if (Math.abs(dY) > 0.1) {
+      for (var si = 0; si < surfaces.length; si++) {
+        var sf = surfaces[si];
+        if (!sf.fixed && sf.visible) {
+          var sr = sf.canvas.getBoundingClientRect();
+          sf.rectLeft = sr.left;
+          sf.rectTop = sr.top;
+          sf.rectBottom = sr.bottom;
+        }
+      }
     }
 
     // Autonomous smooth orbital focus on mobile or when desktop cursor idles
@@ -744,7 +773,7 @@
     if (surfHero && surfHero.visible) {
       renderSurface(surfHero);
     }
-    if (surfVoid && surfVoid.visible && state.scrollY > 3) {
+    if (surfVoid && surfVoid.visible && state.scrollY > 3 && (!surfHero || surfHero.rectBottom > 24)) {
       renderSurface(surfVoid);
     }
     if (surfAmbient && !heroCoversFull && !contactCoversFull) {

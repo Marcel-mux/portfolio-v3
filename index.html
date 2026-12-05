@@ -18,6 +18,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/img/portrait-4x5.webp" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="styles/tokens.css">
@@ -115,7 +116,7 @@
     </div>
 
     <figure class="hero-media" id="heroMedia" data-cursor="Portrait">
-      <img src="assets/img/portrait-4x5.webp" width="900" height="1125" alt="Portrait of Marcelino Turangan" fetchpriority="high">
+      <img src="assets/img/portrait-4x5.webp" width="900" height="1125" alt="Portrait of Marcelino Turangan" fetchpriority="high" decoding="async">
       <span class="hero-br" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
       <figcaption class="mono">Fig. 00 — IKN, East Kalimantan · 2026</figcaption>
       <span class="hero-tag mono" aria-hidden="true"><i class="rec"></i>LIVE · 24/7 OPS</span>
@@ -177,7 +178,7 @@
     <div class="approach-grid">
       <h2 class="fill-text" id="fillText">Most portfolios show a screenshot and call it a product. I work the other way around: understand the constraint, design the smallest system that survives it, then keep it running in production — because software nobody operates is just a demo.</h2>
       <figure class="approach-img" data-cursor="Fig. 01">
-        <img src="assets/img/endeavour-neofetch.jpg" width="960" height="1280" alt="Terminal output of the EndeavourOS workstation running the daily toolchain" loading="lazy">
+        <img src="assets/img/endeavour-neofetch.jpg" width="960" height="1280" alt="Terminal output of the EndeavourOS workstation running the daily toolchain" loading="lazy" decoding="async">
         <figcaption class="mono">Fig. 01 — Daily driver, EndeavourOS · 2026</figcaption>
       </figure>
       <div class="approach-note">
@@ -216,7 +217,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Hermes Cockpit preview">
-          <img src="assets/img/hermes-cockpit-chat-dark.png" width="576" height="1280" alt="Hermes Cockpit mobile chat interface with streamed agent output" loading="lazy" class="fit-device">
+          <img src="assets/img/hermes-cockpit-chat-dark.png" width="576" height="1280" alt="Hermes Cockpit mobile chat interface with streamed agent output" loading="lazy" decoding="async" class="fit-device">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Hermes Cockpit</h3>
@@ -233,7 +234,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Antigravity Gateway preview">
-          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy" class="fit-diagram">
+          <img src="assets/img/antigravity-gateway-arch.png" width="900" height="900" alt="Architecture diagram of the Antigravity Discord gateway" loading="lazy" decoding="async" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Antigravity Gateway</h3>
@@ -250,7 +251,7 @@
           <span class="card-y mono">2025</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect FinPulse preview">
-          <img src="assets/img/finpulse-charts.jpg" width="576" height="1280" alt="FinPulse net worth and cashflow charts" loading="lazy" class="fit-device">
+          <img src="assets/img/finpulse-charts.jpg" width="576" height="1280" alt="FinPulse net worth and cashflow charts" loading="lazy" decoding="async" class="fit-device">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>FinPulse</h3>
@@ -267,7 +268,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Antigravity Guard preview">
-          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy" class="fit-diagram">
+          <img src="assets/img/system-architecture.png" width="1680" height="1160" alt="9Router and Antigravity Guard architecture diagram" loading="lazy" decoding="async" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Antigravity Guard</h3>
@@ -284,7 +285,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect WA and TG Agents preview">
-          <img src="assets/img/whatsapp-cobra.jpg" width="576" height="1280" alt="WhatsApp multi-bot conversation orchestration" loading="lazy" class="fit-device">
+          <img src="assets/img/whatsapp-cobra.jpg" width="576" height="1280" alt="WhatsApp multi-bot conversation orchestration" loading="lazy" decoding="async" class="fit-device">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>WA &amp; TG Agents</h3>
@@ -301,7 +302,7 @@
           <span class="card-y mono">2026</span>
         </header>
         <div class="card-media" data-cursor="Open" role="button" tabindex="0" aria-label="Inspect Tailscale Fleet preview">
-          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy" class="fit-diagram">
+          <img src="assets/img/vps-infra-map.png" width="1760" height="1350" alt="Six node cloud and workstation topology map" loading="lazy" decoding="async" class="fit-diagram">
           <span class="card-scan" aria-hidden="true"></span>
         </div>
         <h3>Tailscale Fleet</h3>
