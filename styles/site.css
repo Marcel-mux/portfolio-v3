@@ -1091,6 +1091,27 @@ em { font-style: italic; }
   .contact-form { max-width: 100%; }
 }
 
+@media (min-width: 769px) {
+  .pin .works {
+    height: 100vh; height: 100svh; min-height: 620px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(82px, 10vh, 104px) 0 28px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .pin .track-wrap { overflow: hidden; }
+  .pin .track {
+    display: flex;
+    width: max-content;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 0 var(--gutter);
+    cursor: default;
+    will-change: transform;
+  }
+  .pin .card-media { height: min(25vh, 228px); aspect-ratio: auto; margin: 12px 0 14px; }
+}
+
 @media (min-width: 901px) {
   .pin .hero {
     height: 100vh; height: 100svh; min-height: 640px;
@@ -1118,14 +1139,6 @@ em { font-style: italic; }
   .works-head .h2 { grid-column: 1; grid-row: 2; margin-top: 18px; }
   .works-ctrl { grid-column: 2; grid-row: 2; justify-self: end; align-self: end; padding-bottom: 6px; }
   .card { flex: 0 0 min(30vw, 400px); }
-  .pin .works {
-    height: 100vh; height: 100svh; min-height: 620px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: clamp(82px, 10vh, 104px) 0 28px;
-    box-sizing: border-box;
-  }
-  .pin .track { overflow: visible; padding-bottom: 0; will-change: transform; }
-  .pin .card-media { height: min(25vh, 228px); aspect-ratio: auto; margin: 12px 0 14px; }
   .pin .step { opacity: .48; }
   .pin .step.is-on { opacity: 1; }
   .pin .progress span { transition: none; }

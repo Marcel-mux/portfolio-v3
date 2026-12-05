@@ -133,9 +133,10 @@
   }
 
   if (track) {
+    const isWorksPinned = () => !!(pinnedWorksST && matchMedia('(min-width: 769px)').matches);
+
     const syncNativeRail = () => {
-      if (pinnedWorksST && pinnedWorksST.isActive) return;
-      if (matchMedia('(min-width: 901px)').matches && pinnedWorksST) return;
+      if (isWorksPinned()) return;
       const max = track.scrollWidth - track.clientWidth;
       const p = max > 0 ? track.scrollLeft / max : 0;
       const w = max > 0 ? track.clientWidth / track.scrollWidth : 1;
@@ -143,44 +144,12 @@
       highlightActiveCard(p);
     };
 
-    let down = false, startX = 0, startLeft = 0, startWinY = 0, moved = 0;
-
-    track.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') return;
-      down = true; moved = 0;
-      startX = e.clientX;
-      startLeft = track.scrollLeft;
-      startWinY = window.scrollY;
-      track.classList.add('is-dragging');
-      track.setPointerCapture(e.pointerId);
-    });
-
-    track.addEventListener('pointermove', e => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      moved = Math.max(moved, Math.abs(dx));
-      if (pinnedWorksST && matchMedia('(min-width: 901px)').matches) {
-        const targetY = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, startWinY - dx * 1.15));
-        window.scrollTo(0, targetY);
-      } else {
-        track.scrollLeft = startLeft - dx;
-      }
-    });
-
-    const endDrag = () => {
-      if (!down) return;
-      down = false;
-      track.classList.remove('is-dragging');
-    };
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); e.stopPropagation(); } }, true);
-
     function stepTrack(dir) {
-      if (pinnedWorksST && matchMedia('(min-width: 901px)').matches) {
+      if (isWorksPinned()) {
         const span = pinnedWorksST.end - pinnedWorksST.start;
         const step = span / Math.max(1, cards.length - 1);
-        const target = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, window.scrollY + dir * step));
+        const curY = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, window.scrollY));
+        const target = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, curY + dir * step));
         if (lenis) lenis.scrollTo(target, { duration: 0.7 });
         else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
       } else {
@@ -488,34 +457,37 @@
   }
 
   /* ---------------------------------------------------------
-     works: pinned horizontal scroll gallery (desktop) + entrance
+     works: pinned horizontal scroll gallery (>=769px) + entrance
      --------------------------------------------------------- */
   if (track) {
-    ScrollTrigger.matchMedia({
-      '(min-width: 901px)': function () {
-        const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-        const tween = gsap.to(track, {
-          x: () => -dist(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.works',
-            start: 'top top',
-            end: () => '+=' + Math.max(480, dist()),
-            pin: true,
-            scrub: 0.4,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: self => {
-              const d = dist();
-              const ratio = d > 0 ? innerWidth / (d + innerWidth) : 1;
-              setRailProgress(self.progress, ratio);
-              highlightActiveCard(self.progress);
-            }
+    const worksMM = gsap.matchMedia();
+    worksMM.add('(min-width: 769px)', () => {
+      const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      const tween = gsap.to(track, {
+        x: () => -dist(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.works',
+          start: 'top top',
+          end: () => '+=' + Math.max(1, dist()),
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            const d = dist();
+            const cw = document.documentElement.clientWidth;
+            const ratio = d > 0 ? cw / (d + cw) : 1;
+            setRailProgress(self.progress, ratio);
+            highlightActiveCard(self.progress);
           }
-        });
-        pinnedWorksST = tween.scrollTrigger;
-        return () => { pinnedWorksST = null; };
-      }
+        }
+      });
+      pinnedWorksST = tween.scrollTrigger;
+      return () => {
+        pinnedWorksST = null;
+        gsap.set(track, { clearProps: 'transform' });
+      };
     });
 
     gsap.fromTo('.card', { y: 24 }, {
