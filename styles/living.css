@@ -22,8 +22,9 @@
 .lv-a { pointer-events: none; }
 
 /* canvas layers must never take layout space */
-.lv-dust {
+.lv-matrix {
   position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
   z-index: 0;
   pointer-events: none;
 }
@@ -72,11 +73,11 @@
 .lv-band {
   position: relative; overflow: hidden;
   height: clamp(58px, 7.6vw, 102px);
-  background: var(--bg-canvas);
+  background: rgba(244, 243, 239, .38);
   border-bottom: 1px solid var(--border-subtle);
 }
 .lv-band--rev {
-  background: var(--bg-surface);
+  background: rgba(234, 232, 225, .48);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 0;
 }
@@ -386,7 +387,8 @@
 }
 
 /* ---------- 08 contact: beam, status pill, focus underline ---------- */
-.contact .lv-dust { z-index: 0; }
+.contact .lv-matrix { z-index: 0; }
+.contact .lv-hbeam { z-index: 1; }
 .lv-hbeam {
   position: absolute; left: 0; right: 0; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(200, 75, 49, .85), transparent);
@@ -424,7 +426,7 @@
 .ticker-track span:last-child { padding-right: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-a, .grain { display: none !important; }
+  .lv-a, .matrix-bg { display: none !important; }
   .lv-on .lv-r, .lv-wi { opacity: 1 !important; transform: none !important; }
   .lv-w { clip-path: none; }
   .process-media img, .card-media img { animation: none; }

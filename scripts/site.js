@@ -262,38 +262,6 @@
   if (RM) return;
 
   /* ---------------------------------------------------------
-     paper film grain (1/3 res, every 4th frame, pauses only when tab hidden)
-     --------------------------------------------------------- */
-  const gc = $('#grain');
-  if (gc) {
-    const ctx = gc.getContext('2d');
-    if (ctx) {
-      let img = null, frame = 0;
-      const size = () => {
-        gc.width = Math.max(2, Math.ceil(innerWidth / 3));
-        gc.height = Math.max(2, Math.ceil(innerHeight / 3));
-        img = null;
-      };
-      size();
-      addEventListener('resize', size);
-      (function grainLoop() {
-        requestAnimationFrame(grainLoop);
-        if (document.hidden) return;
-        if (frame++ % 4 !== 0) return;
-        if (!img || img.width !== gc.width || img.height !== gc.height) {
-          img = ctx.createImageData(gc.width, gc.height);
-        }
-        const d = img.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const v = Math.random() * 255;
-          d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
-        }
-        ctx.putImageData(img, 0, 0);
-      })();
-    }
-  }
-
-  /* ---------------------------------------------------------
      custom cursor + magnetic (desktop fine pointers)
      --------------------------------------------------------- */
   if (FINE && typeof window.gsap !== 'undefined') {
