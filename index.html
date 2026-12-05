@@ -356,49 +356,104 @@
       <p class="log-note mono">Last sync <b data-h="sync">--</b><br>WITA / UTC+8, no outsourcing</p>
     </div>
 
-    <div class="table" role="table" aria-label="Career and technical log">
-      <div class="tr th mono" role="row">
-        <span role="columnheader">Year</span>
-        <span role="columnheader">Role &amp; company</span>
-        <span role="columnheader">Key deliverable / focus</span>
-        <span role="columnheader">Stack</span>
-      </div>
-      <div class="tr is-live-row" role="row">
-        <span class="td-y mono" role="cell">2023 — now</span>
-        <span class="td-role" role="cell"><b>Independent AI systems builder</b><i>Self-employed · open source</i></span>
-        <span role="cell">Agent gateways, full-stack PWAs and the ARM64 fleet that runs them; six public repositories maintained end to end.</span>
-        <span class="td-stack mono" role="cell">TypeScript · Python · systemd</span>
-      </div>
-      <div class="tr" role="row">
-        <span class="td-y mono" role="cell">2023 — now</span>
-        <span class="td-role" role="cell"><b>Solo café operations</b><i>Independent · IKN ring area</i></span>
-        <span role="cell">Full daily ownership of a café shift: restock, production, QA and service under solo pressure — the discipline that carries into incident response.</span>
-        <span class="td-stack mono" role="cell">Ops · inventory · QA</span>
-      </div>
-      <div class="tr" role="row">
-        <span class="td-y mono" role="cell">2026</span>
-        <span class="td-role" role="cell"><b>Hermes Cockpit</b><i>Open source · Marcel-mux</i></span>
-        <span role="cell">Mobile-first PWA client for a headless agent runtime, with a zero-dependency Brotli/WS proxy deployed behind a private mesh.</span>
-        <span class="td-stack mono" role="cell">Expo Web · Node · Docker</span>
-      </div>
-      <div class="tr" role="row">
-        <span class="td-y mono" role="cell">2025</span>
-        <span class="td-role" role="cell"><b>FinPulse</b><i>Personal product · Vercel</i></span>
-        <span role="cell">Multi-account finance platform with analytics, three export formats and an AI WhatsApp capture bot; live in production.</span>
-        <span class="td-stack mono" role="cell">Next.js · Prisma · Turso</span>
-      </div>
-      <div class="tr" role="row">
-        <span class="td-y mono" role="cell">2020 — 2023</span>
-        <span class="td-role" role="cell"><b>Self-taught Linux &amp; web</b><i>Arch-based desktops → servers</i></span>
-        <span role="cell">Daily-driver Linux, self-hosted services and the first automation scripts; the foundation for everything above.</span>
-        <span class="td-stack mono" role="cell">EndeavourOS · Bash · Docker</span>
-      </div>
-      <div class="tr" role="row">
-        <span class="td-y mono" role="cell">—</span>
-        <span class="td-role" role="cell"><b>Politeknik Negeri Manado</b><i>North Sulawesi</i></span>
-        <span role="cell">Diploma background; English at technical working proficiency, Indonesian native.</span>
-        <span class="td-stack mono" role="cell">Education</span>
-      </div>
+    <div class="log-stack" id="logStack" aria-label="Career and technical log">
+
+      <article class="log-card log-card--live" style="--i:0" data-cursor="Log 01">
+        <header class="log-card-top">
+          <span class="mono">L-01 · Self-employed · open source</span>
+          <span class="mono log-card-y">2023 — now</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">Independent AI<br><em>systems builder</em></h3>
+          <p class="log-card-desc">Agent gateways, full-stack PWAs and the ARM64 fleet that runs them; six public repositories maintained end to end.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Period</dt><dd>2023 — Present</dd></div>
+          <div><dt class="mono">Ownership</dt><dd>6 public repos · 10 daemons</dd></div>
+          <div><dt class="mono">Stack</dt><dd class="mono">TypeScript · Python · systemd</dd></div>
+        </dl>
+      </article>
+
+      <article class="log-card log-card--surface" style="--i:1" data-cursor="Log 02">
+        <header class="log-card-top">
+          <span class="mono">L-02 · Independent · IKN ring area</span>
+          <span class="mono log-card-y">2023 — now</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">Solo café<br>operations</h3>
+          <p class="log-card-desc">Full daily ownership of a café shift: restock, production, QA and service under solo pressure — the discipline that carries into incident response.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Period</dt><dd>2023 — Present</dd></div>
+          <div><dt class="mono">Focus</dt><dd>Daily ops, restock &amp; QA</dd></div>
+          <div><dt class="mono">Disciplines</dt><dd class="mono">Ops · Inventory · QA</dd></div>
+        </dl>
+      </article>
+
+      <article class="log-card log-card--dark log-card--sheen" style="--i:2" data-cursor="Log 03">
+        <header class="log-card-top">
+          <span class="mono">L-03 · Open source · Marcel-mux</span>
+          <span class="mono log-card-y">2026</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">Hermes<br><em>Cockpit</em></h3>
+          <p class="log-card-desc">Mobile-first PWA client for a headless agent runtime, with a zero-dependency Brotli/WS proxy deployed behind a private mesh.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Release</dt><dd>2026 · Active</dd></div>
+          <div><dt class="mono">Architecture</dt><dd>PWA + Brotli/WS proxy</dd></div>
+          <div><dt class="mono">Stack</dt><dd class="mono">Expo Web · Node · Docker</dd></div>
+        </dl>
+      </article>
+
+      <article class="log-card" style="--i:3" data-cursor="Log 04">
+        <header class="log-card-top">
+          <span class="mono">L-04 · Personal product · Vercel</span>
+          <span class="mono log-card-y">2025</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">FinPulse<br>Platform</h3>
+          <p class="log-card-desc">Multi-account finance platform with analytics, three export formats and an AI WhatsApp capture bot; live in production.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Release</dt><dd>2025 · Production</dd></div>
+          <div><dt class="mono">Focus</dt><dd>Analytics &amp; WA AI bot</dd></div>
+          <div><dt class="mono">Stack</dt><dd class="mono">Next.js · Prisma · Turso</dd></div>
+        </dl>
+      </article>
+
+      <article class="log-card log-card--surface" style="--i:4" data-cursor="Log 05">
+        <header class="log-card-top">
+          <span class="mono">L-05 · Arch-based desktops → servers</span>
+          <span class="mono log-card-y">2020 — 2023</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">Self-taught<br>Linux &amp; web</h3>
+          <p class="log-card-desc">Daily-driver Linux, self-hosted services and the first automation scripts; the foundation for everything above.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Period</dt><dd>2020 — 2023</dd></div>
+          <div><dt class="mono">Focus</dt><dd>Self-hosting &amp; scripting</dd></div>
+          <div><dt class="mono">Stack</dt><dd class="mono">EndeavourOS · Bash · Docker</dd></div>
+        </dl>
+      </article>
+
+      <article class="log-card log-card--dark log-card--close" style="--i:5" data-cursor="Log 06">
+        <header class="log-card-top">
+          <span class="mono">L-06 · North Sulawesi</span>
+          <span class="mono log-card-y">Education</span>
+        </header>
+        <div class="log-card-main">
+          <h3 class="log-card-title">Politeknik Negeri<br><em>Manado</em></h3>
+          <p class="log-card-desc">Diploma background; English at technical working proficiency, Indonesian native.</p>
+        </div>
+        <dl class="log-card-specs">
+          <div><dt class="mono">Location</dt><dd>Manado, North Sulawesi</dd></div>
+          <div><dt class="mono">Languages</dt><dd>Indonesian · Technical EN</dd></div>
+          <div><dt class="mono">Track</dt><dd class="mono">Diploma · Foundations</dd></div>
+        </dl>
+      </article>
+
     </div>
   </div>
 </section>

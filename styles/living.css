@@ -13,10 +13,11 @@
 .lv-off .card-scan, .lv-off .card-media img, .lv-off .ticker-track, .lv-off .foot-mark-big span,
 .lv-off .hud-bars i, .lv-off .avail i, .lv-off .hero-br b, .lv-off .metric::after,
 .lv-off .progress span::after, .lv-off .tier-feature::after, .lv-off .tier-tag::before,
-.lv-off .btn-accent::after, .lv-off .lv-left::before, .lv-off .tr.is-live-row::before,
+.lv-off .btn-accent::after, .lv-off .lv-left::before, .lv-off .log-card-top .mono:first-child::before,
+.lv-off .log-card--sheen::after,
 .lv-off .kicker span:first-child::before, .lv-off .drag-hint span,
 .lv-hidden .card-scan, .lv-hidden .card-media img, .lv-hidden .ticker-track, .lv-hidden .foot-mark-big span,
-.lv-hidden .hud-bars i, .lv-hidden .lv-band__t { animation-play-state: paused !important; }
+.lv-hidden .hud-bars i, .lv-hidden .lv-band__t, .lv-hidden .log-card--sheen::after { animation-play-state: paused !important; }
 
 .lv-a { pointer-events: none; }
 
@@ -259,26 +260,25 @@
   .lv-timer { right: 12px; top: 12px; bottom: auto; font-size: 11px; }
 }
 
-/* ---------- 06 log: scan line, live row pulse, live clock ---------- */
-.tr:not(.th) { position: relative; }
-.tr:not(.th)::after {
-  content: ""; position: absolute; left: 0; top: -1px;
-  width: 100%; height: 1px; background: var(--accent-signal);
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform .7s var(--ease);
+/* ---------- 06 log: stacked cards living layer (Corvo 04 motifs) ---------- */
+.log-card-top .mono:first-child::before {
+  content: ""; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-signal);
+  margin-right: 9px; vertical-align: 1px;
+  animation: blink 1.6s ease-in-out infinite;
 }
-.tr:not(.th):hover::after { transform: scaleX(1); }
-.tr.is-live-row { position: relative; }
-.tr.is-live-row::before {
-  content: ""; position: absolute; left: -12px; top: 18px; bottom: 18px;
-  width: 2px; background: var(--accent-signal);
-  animation: blink 2.2s ease-in-out infinite;
+.log-card--dark .log-card-top .mono:first-child::before { background: #E97A5E; }
+.log-card--sheen::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0;
+  width: 32%;
+  background: linear-gradient(100deg, transparent, rgba(233, 122, 94, .14), transparent);
+  transform: translate3d(-140%, 0, 0) skewX(-14deg);
+  animation: sheen 7.5s ease-in-out infinite;
+  pointer-events: none;
 }
 .lv-clock { display: block; margin-top: 6px; color: var(--text-muted); }
 .lv-clock b { font-weight: 500; color: var(--accent-signal); font-variant-numeric: tabular-nums; }
-@media (max-width: 900px) {
-  .tr.is-live-row::before { left: -10px; }
-}
 
 /* ---------- 07 services: feature sheen + status dot ---------- */
 .tier-tag::before {

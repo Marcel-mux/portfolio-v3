@@ -237,18 +237,11 @@
     });
   }
 
-  /* ---------- reveal assignments (no overlap with GSAP autoAlpha) ---------- */
-  heads('.h2');
-  rises('.label, .metric, .approach-img, .approach-note > *, .approach-facts > div, .card-top, .log-note, .tier, .contact-sub, .contact-form .field, .contact-form > .btn, .contact-meta > *, .foot-grid > div, .foot-legal, .works-ctrl');
+  /* ---------- reveal assignments (no overlap with GSAP transforms) ---------- */
+  heads('.h2, .log-card-title');
+  rises('.label, .metric, .approach-img, .approach-note > *, .approach-facts > div, .card-top, .log-note, .log-card-top, .log-card-desc, .log-card-specs > div, .tier, .contact-sub, .contact-form .field, .contact-form > .btn, .contact-meta > *, .foot-grid > div, .foot-legal, .works-ctrl');
 
   $$('.tier').forEach(function (t, i) { t.setAttribute('data-lv-d', String(i * 110)); });
-
-  $$('.tr:not(.th)').forEach(function (row, ri) {
-    $$('span', row).forEach(function (c, ci) {
-      c.classList.add('lv-r', 'lv-obs');
-      c.setAttribute('data-lv-d', String(Math.min((ri + ci) * 45, 280)));
-    });
-  });
 
   if ('IntersectionObserver' in window) {
     rio = new IntersectionObserver(function (es) {

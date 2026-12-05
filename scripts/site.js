@@ -528,6 +528,29 @@
   }
 
   /* ---------------------------------------------------------
+     log: sticky stacked cards — previous card recedes under next
+     (Corvo 04 style, active on desktop & mobile)
+     --------------------------------------------------------- */
+  const logCards = $$('#logStack .log-card');
+  if (logCards.length > 1) {
+    logCards.forEach((c, i) => {
+      if (i === logCards.length - 1) return;
+      gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, {
+        scale: 0.93,
+        filter: 'brightness(0.84)',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: logCards[i + 1],
+          start: 'top 92%',
+          end: 'top 24%',
+          scrub: true,
+          invalidateOnRefresh: true
+        }
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
      contact title reveal (sole owner of .contact-title motion)
      --------------------------------------------------------- */
   gsap.from('.contact-title', {
