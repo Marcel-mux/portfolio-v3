@@ -347,31 +347,6 @@
     }
   }
 
-  /* ---------- D. log: live WITA clock ---------- */
-  var logNote = $('.log-note');
-  if (logNote) {
-    var lclock = el('span', 'mono lv-clock', 'IKN Live <b data-h="logclock">--:--:--</b>');
-    logNote.appendChild(lclock);
-    var lcb = $('b', lclock), fmtLog = null;
-    try {
-      fmtLog = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Makassar',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      });
-    } catch (e) { }
-    var lci = 0;
-    function lcTick() {
-      lcb.textContent = fmtLog ? fmtLog.format(new Date()) : new Date().toTimeString().slice(0, 8);
-    }
-    lcTick();
-    var logSec = $('.log');
-    if (logSec) {
-      watch(logSec,
-        function () { lcTick(); if (!lci) lci = setInterval(lcTick, 1000); },
-        function () { clearInterval(lci); lci = 0; }, '0px');
-    }
-  }
-
   /* ---------- E. contact: beam + availability pill ---------- */
   if (contactSec) {
     var beam = el('div', 'lv-hbeam lv-a');

@@ -63,29 +63,29 @@
       baseBg: null, // transparent over #F4F3EF canvas
       plumes: [
         // Warm terracotta sunwash (upper-right diagonal drift)
-        { r0: 'rgba(196, 74, 44, 0.135)', r1: 'rgba(216, 134, 96, 0.068)', r2: 'rgba(216, 134, 96, 0)' },
+        { r0: 'rgba(196, 74, 44, 0.085)', r1: 'rgba(216, 134, 96, 0.04)', r2: 'rgba(216, 134, 96, 0)' },
         // Warm champagne / travertine stone glow (lower-left counterbalance)
-        { r0: 'rgba(194, 174, 142, 0.22)', r1: 'rgba(220, 206, 184, 0.095)', r2: 'rgba(220, 206, 184, 0)' },
+        { r0: 'rgba(194, 174, 142, 0.16)', r1: 'rgba(220, 206, 184, 0.065)', r2: 'rgba(220, 206, 184, 0)' },
         // Interactive / orbital signal halo
-        { r0: 'rgba(184, 62, 37, 0.115)', r1: 'rgba(210, 118, 86, 0.045)', r2: 'rgba(210, 118, 86, 0)' }
+        { r0: 'rgba(184, 62, 37, 0.075)', r1: 'rgba(210, 118, 86, 0.03)', r2: 'rgba(210, 118, 86, 0)' }
       ],
-      gridStroke: 'rgba(22, 22, 20, 0.046)',
-      gridGlowStroke: 'rgba(184, 62, 37, 0.26)',
-      crosshair: 'rgba(184, 62, 37, 0.52)',
-      crosshairInk: 'rgba(22, 22, 20, 0.24)',
+      gridStroke: 'rgba(22, 22, 20, 0.038)',
+      gridGlowStroke: 'rgba(184, 62, 37, 0.22)',
+      crosshair: 'rgba(184, 62, 37, 0.44)',
+      crosshairInk: 'rgba(22, 22, 20, 0.20)',
       ribbonInk: [22, 22, 20],
       ribbonAccent: [184, 62, 37],
-      veilAccent: 'rgba(184, 62, 37, 0.064)',
-      veilStone: 'rgba(156, 142, 118, 0.072)',
+      veilAccent: 'rgba(184, 62, 37, 0.038)',
+      veilStone: 'rgba(156, 142, 118, 0.052)',
       veilZero: 'rgba(244, 243, 239, 0)',
-      pulseHeadAccent: 'rgba(184, 62, 37, 0.66)',
+      pulseHeadAccent: 'rgba(184, 62, 37, 0.48)',
       pulseTailAccent: 'rgba(184, 62, 37, 0)',
-      pulseGlowAccent: 'rgba(200, 75, 49, 0.16)',
-      pulseHeadInk: 'rgba(22, 22, 20, 0.42)',
+      pulseGlowAccent: 'rgba(200, 75, 49, 0.11)',
+      pulseHeadInk: 'rgba(22, 22, 20, 0.30)',
       pulseTailInk: 'rgba(22, 22, 20, 0)',
-      pulseGlowInk: 'rgba(22, 22, 20, 0.09)',
-      ripplePrimary: 'rgba(184, 62, 37, 0.24)',
-      rippleSecondary: 'rgba(22, 22, 20, 0.11)'
+      pulseGlowInk: 'rgba(22, 22, 20, 0.06)',
+      ripplePrimary: 'rgba(184, 62, 37, 0.19)',
+      rippleSecondary: 'rgba(22, 22, 20, 0.09)'
     },
     dark: {
       baseBg: null, // transparent over #161614 obsidian
@@ -491,10 +491,10 @@
       var rgb = isAccentRibbon ? pal.ribbonAccent : pal.ribbonInk;
       var baseAlpha = isDark
         ? (isAccentRibbon ? (0.20 + u * 0.20 + focusNear * 0.14) : (0.075 + u * 0.095 + focusNear * 0.06))
-        : (isAccentRibbon ? (0.14 + u * 0.15 + focusNear * 0.11) : (0.065 + u * 0.085 + focusNear * 0.055));
+        : (isAccentRibbon ? (0.095 + u * 0.095 + focusNear * 0.075) : (0.048 + u * 0.06 + focusNear * 0.04));
 
       ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + baseAlpha.toFixed(3) + ')';
-      ctx.lineWidth = (isAccentRibbon ? 1.05 : 0.78) + u * 0.48 + focusNear * 0.25;
+      ctx.lineWidth = (isAccentRibbon ? (isDark ? 1.05 : 0.9) : 0.72) + u * 0.42 + focusNear * 0.22;
       ctx.stroke();
 
       /* ---- LAYER 4: Travelling Telemetry Signal Streaks along host ribbon ---- */

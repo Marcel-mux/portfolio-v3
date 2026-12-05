@@ -31,13 +31,16 @@
   }
   if (menuBtn) menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false);
+    if (e.key === 'Escape') {
+      if (root.classList.contains('menu-open')) setMenu(false);
+      if (root.classList.contains('lb-open')) closeLightbox();
+    }
   });
 
   // anchors
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
-    if (!id || id.length < 2) return;
+    if (!id || id.length < 2 || id[0] !== '#') return;
     const t = document.querySelector(id);
     if (!t) return;
     e.preventDefault();
@@ -102,6 +105,119 @@
       const body = `Name: ${name}\nEmail: ${email}\n\n${brief}`;
       if (okMsg) okMsg.hidden = false;
       window.location.href = `mailto:marcelturangan2@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  // one-click email copy
+  const copyMailBtn = $('#copyMail');
+  if (copyMailBtn) {
+    let copyTimer = 0;
+    copyMailBtn.addEventListener('click', () => {
+      const addr = copyMailBtn.dataset.copy || 'marcelturangan2@gmail.com';
+      const done = () => {
+        copyMailBtn.textContent = 'Copied ✓';
+        copyMailBtn.classList.add('is-copied');
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyMailBtn.textContent = 'Copy address';
+          copyMailBtn.classList.remove('is-copied');
+        }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(done).catch(() => {
+          window.prompt('Copy email address:', addr);
+        });
+      } else {
+        window.prompt('Copy email address:', addr);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     works lightbox inspector (fixes false affordance on .card-media)
+     --------------------------------------------------------- */
+  const lb = $('#lightbox');
+  const lbImg = $('#lbImg');
+  const lbMeta = $('#lbMeta');
+  const lbTitle = $('#lbTitle');
+  const lbDesc = $('#lbDesc');
+  const lbStack = $('#lbStack');
+  const lbLink = $('#lbLink');
+  const lbClose = $('#lbClose');
+  let lastTrigger = null;
+
+  function openLightbox(card, triggerEl) {
+    if (!lb || !card) return;
+    const img = $('img', card);
+    const title = $('h3', card);
+    const desc = $('.card-impact', card);
+    const meta = $('.card-n', card);
+    const year = $('.card-y', card);
+    const stack = $('.card-foot .mono', card);
+    const link = $('.card-foot .link', card);
+
+    lastTrigger = triggerEl || card;
+    if (lbImg && img) {
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+    }
+    if (lbMeta) {
+      const m = meta ? meta.textContent.replace(/\s+/g, ' ').trim() : '';
+      const y = year ? year.textContent.trim() : '';
+      lbMeta.textContent = y ? `${m} · ${y}` : m;
+    }
+    if (lbTitle) lbTitle.textContent = title ? title.textContent.trim() : '';
+    if (lbDesc) lbDesc.textContent = desc ? desc.textContent.trim() : '';
+    if (lbStack) lbStack.textContent = stack ? stack.textContent.trim() : '';
+    if (lbLink && link) {
+      const href = link.getAttribute('href') || '#work';
+      lbLink.setAttribute('href', href);
+      const isExt = link.getAttribute('target') === '_blank';
+      if (isExt) {
+        lbLink.setAttribute('target', '_blank');
+        lbLink.setAttribute('rel', 'noopener');
+      } else {
+        lbLink.removeAttribute('target');
+        lbLink.removeAttribute('rel');
+      }
+      lbLink.innerHTML = link.innerHTML;
+    }
+
+    root.classList.add('lb-open');
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    if (lenis) lenis.stop();
+    if (lbClose) lbClose.focus({ preventScroll: true });
+  }
+
+  function closeLightbox() {
+    if (!lb || !root.classList.contains('lb-open')) return;
+    root.classList.remove('lb-open');
+    lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    if (lenis) lenis.start();
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus({ preventScroll: true });
+    }
+    lastTrigger = null;
+  }
+
+  if (lb) {
+    $$('[data-lb-close]', lb).forEach(el => el.addEventListener('click', closeLightbox));
+    if (lbLink) {
+      lbLink.addEventListener('click', () => {
+        if (!lbLink.getAttribute('target')) closeLightbox();
+      });
+    }
+    $$('.card .card-media').forEach(media => {
+      const card = media.closest('.card');
+      media.addEventListener('click', () => openLightbox(card, media));
+      media.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(card, media);
+        }
+      });
     });
   }
 
@@ -522,7 +638,7 @@
     ScrollTrigger.matchMedia({
       '(min-width: 901px)': function () {
         pinnedProcessST = ScrollTrigger.create({
-          trigger: '.process', start: 'top top', end: '+=280%',
+          trigger: '.process', start: 'top top', end: '+=185%',
           pin: true, scrub: true, anticipatePin: 1,
           onUpdate: s => {
             const idx = Math.min(steps.length - 1, Math.floor(s.progress * steps.length));
