@@ -26,11 +26,10 @@
 </head>
 <body data-page="home">
 
-<!-- architectural ambient light & drafting grid, pointer-free -->
+<!-- kinetic topographic & architectural signal field, pointer-free -->
 <div class="ambient-bg" id="ambientBg" aria-hidden="true">
   <div class="amb-wash"></div>
-  <div class="amb-grid"></div>
-  <div class="amb-glow"></div>
+  <canvas class="amb-canvas" id="ambientCanvas"></canvas>
   <div class="amb-paper"></div>
 </div>
 
@@ -80,10 +79,10 @@
 
 <!-- ============ 01 / HERO ============ -->
 <section class="hero" id="top">
+  <canvas class="hero-void-canvas" id="heroVoidCanvas" aria-hidden="true"></canvas>
   <div class="hero-stage" id="heroStage">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-hud" id="heroHud" aria-hidden="true">
-    <div class="hud-grid" id="hudGrid"></div>
-    <div class="hud-spot" id="hudSpot"></div>
     <div class="hud-plate">
       <svg viewBox="0 0 400 400" fill="none">
         <g class="p1">
@@ -700,6 +699,7 @@
 
 <!-- ============ 08 / CONTACT ============ -->
 <section class="contact" id="contact">
+  <canvas class="contact-canvas" id="contactCanvas" aria-hidden="true"></canvas>
   <div class="wrap contact-inner">
     <p class="label mono"><span>06</span> Direct inquiry</p>
     <h2 class="contact-title">Got a system that <em>needs to hold?</em></h2>
@@ -771,6 +771,7 @@
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
 <script src="scripts/site.js" defer></script>
+<script src="scripts/bg-field.js" defer></script>
 <script src="scripts/living.js" defer></script>
 </body>
 </html>

@@ -175,30 +175,6 @@
     }, { rootMargin: margin || '60px 0px' }).observe(host);
   }
 
-  /* ---------- architectural ambient light + pointer-lit drafting grid ---------- */
-  var amb = $('#ambientBg');
-  if (amb && FINE) {
-    var mx = innerWidth * 0.52, my = innerHeight * 0.38;
-    var txm = mx, tym = my, ambRaf = 0;
-    function ambTick() {
-      mx += (txm - mx) * 0.1;
-      my += (tym - my) * 0.1;
-      amb.style.setProperty('--mx', mx.toFixed(1) + 'px');
-      amb.style.setProperty('--my', my.toFixed(1) + 'px');
-      if (Math.abs(txm - mx) > 0.3 || Math.abs(tym - my) > 0.3) {
-        ambRaf = requestAnimationFrame(ambTick);
-      } else {
-        ambRaf = 0;
-      }
-    }
-    window.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      txm = e.clientX;
-      tym = e.clientY;
-      if (!ambRaf) ambRaf = requestAnimationFrame(ambTick);
-    }, { passive: true });
-  }
-
   /* ---------- reveal assignments (no overlap with GSAP transforms) ---------- */
   heads('.h2, .log-card-title');
   rises('.label, .metric, .approach-img, .approach-note > *, .approach-facts > div, .card-top, .log-note, .log-card-top, .log-card-desc, .log-card-specs > div, .tier, .contact-sub, .contact-form .field, .contact-form > .btn, .contact-meta > *, .foot-grid > div, .foot-legal, .works-ctrl');
@@ -396,7 +372,7 @@
     }
   }
 
-  /* ---------- E. contact: beam + availability pill + cursor-lit drafting grid ---------- */
+  /* ---------- E. contact: beam + availability pill ---------- */
   if (contactSec) {
     var beam = el('div', 'lv-hbeam lv-a');
     beam.setAttribute('aria-hidden', 'true');
@@ -404,14 +380,6 @@
     var inner = $('.contact-inner', contactSec), lab = inner ? $('.label', inner) : null;
     if (lab) {
       lab.insertAdjacentElement('afterend', el('p', 'lv-left mono', 'Q1 2027 intake open · <b>2</b> build slots'));
-    }
-    if (FINE) {
-      contactSec.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch') return;
-        var r = contactSec.getBoundingClientRect();
-        contactSec.style.setProperty('--cx', (e.clientX - r.left).toFixed(1) + 'px');
-        contactSec.style.setProperty('--cy', (e.clientY - r.top).toFixed(1) + 'px');
-      }, { passive: true });
     }
   }
 
