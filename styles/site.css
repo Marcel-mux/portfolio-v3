@@ -312,12 +312,21 @@ em { font-style: italic; }
 .hero {
   position: relative;
   min-height: 100svh;
-  padding: calc(var(--nav-h) + 32px) var(--gutter) 28px;
-  display: flex; flex-direction: column;
+  background: var(--bg-dark);
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
 }
-.hero::before {
+.hero-stage {
+  position: relative;
+  width: 100%; height: 100%; min-height: 100svh;
+  padding: calc(var(--nav-h) + 32px) var(--gutter) 28px;
+  display: flex; flex-direction: column;
+  background: var(--bg-canvas);
+  overflow: hidden;
+  clip-path: inset(0% 0% 0% 0% round 0px);
+  will-change: clip-path;
+}
+.hero-stage::before {
   content: ""; position: absolute; inset: 0; z-index: 0;
   background-image:
     linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
@@ -327,6 +336,20 @@ em { font-style: italic; }
   mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
 }
+.card-labels {
+  position: absolute;
+  top: 12%; right: 10%; bottom: 14%; left: 10%;
+  z-index: 4; pointer-events: none; opacity: 0;
+}
+.card-labels .mono {
+  position: absolute;
+  color: var(--text-on-dark);
+  background: rgba(22, 22, 20, .88);
+  padding: 6px 11px; border-radius: var(--r-xs);
+  white-space: nowrap; font-size: 11px;
+}
+.card-labels .mono:first-child { left: 16px; top: 16px; }
+.card-labels .mono:last-child { right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; }
 
 .hero-inner {
   position: relative; z-index: 2;
@@ -1061,7 +1084,20 @@ em { font-style: italic; }
   :root { --nav-h: 64px; }
   .nav-links, .nav-right .btn-small { display: none; }
   .menu-btn { display: block; }
-  .hero { min-height: 0; padding-bottom: 24px; }
+  .hero { min-height: 0; }
+  .hero-stage { min-height: 0; padding: calc(var(--nav-h) + 20px) var(--gutter) 24px; }
+  .pin .hero { height: 100vh; height: 100svh; min-height: 600px; }
+  .pin .hero-stage { height: 100%; padding: calc(var(--nav-h) + 10px) var(--gutter) 16px; justify-content: space-between; }
+  .pin .hero-inner { padding-top: 0; gap: 16px; flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .pin .hl { margin-top: 10px; font-size: clamp(36px, 10vw, 52px); }
+  .pin .hero-sub { margin-top: 10px; font-size: 14.5px; line-height: 1.5; }
+  .pin .hero-cta { margin-top: 14px; gap: 18px; }
+  .pin .hero-media { aspect-ratio: auto; height: 100%; min-height: 180px; }
+  .pin .hero-rail { display: none; }
+  .pin .hero-foot { margin-top: 12px; padding-top: 12px; }
+  .pin .chips { display: none; }
+  .card-labels { top: 11%; right: 7%; bottom: 13%; left: 7%; }
+  .card-labels .mono { font-size: 10px; padding: 5px 9px; }
   .hero-inner { padding-top: 2vh; gap: 26px; }
   .hero-media { max-width: 100%; aspect-ratio: 4 / 4.2; }
   .hero-rail {
@@ -1115,8 +1151,8 @@ em { font-style: italic; }
 @media (min-width: 901px) {
   .pin .hero {
     height: 100vh; height: 100svh; min-height: 640px;
-    justify-content: space-between;
   }
+  .pin .hero-stage { height: 100%; justify-content: space-between; }
   .pin .hero-media { max-height: min(60vh, 520px); }
   .hero-inner {
     grid-template-columns: minmax(0, 1.6fr) minmax(230px, 340px) minmax(0, 184px);

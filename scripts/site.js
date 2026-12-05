@@ -372,36 +372,47 @@
     .to('.hero-foot', { autoAlpha: 1, y: 0, duration: 0.8 }, 0.68);
 
   /* ---------------------------------------------------------
-     hero: pinned transition on desktop, subtle parallax on mobile
+     hero: Corvo-style shrinking window (pinned clip-path inset)
      --------------------------------------------------------- */
   const hero = $('.hero');
+  const heroStage = $('#heroStage');
   const heroMediaImg = $('.hero-media img');
   const hudPlate = $('.hud-plate');
 
-  ScrollTrigger.matchMedia({
-    '(min-width: 901px)': function () {
+  if (hero && heroStage) {
+    const heroMM = gsap.matchMedia();
+    heroMM.add('(min-width: 901px)', () => {
       const heroTL = gsap.timeline({
         scrollTrigger: {
-          trigger: hero, start: 'top top', end: '+=85%',
+          trigger: hero, start: 'top top', end: '+=110%',
           pin: true, scrub: true, anticipatePin: 1
         }
       });
       heroTL
-        .to('.hero-copy', { yPercent: -26, autoAlpha: 0, duration: 0.65, ease: 'none' }, 0)
-        .to('.hero-rail', { y: 24, autoAlpha: 0, duration: 0.55, ease: 'none' }, 0)
-        .to('.hero-foot', { yPercent: 24, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
-        .to('.hero-media', { scale: 1.05, duration: 1, ease: 'none' }, 0)
-        .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0);
-    },
-    '(max-width: 900px)': function () {
-      if (heroMediaImg) {
-        gsap.fromTo(heroMediaImg, { yPercent: -4, scale: 1.04 }, {
-          yPercent: 4, scale: 1.08, ease: 'none',
-          scrollTrigger: { trigger: '.hero-media', start: 'top bottom', end: 'bottom top', scrub: true }
-        });
-      }
-    }
-  });
+        .to(heroStage, { clipPath: 'inset(12% 10% 14% 10% round 16px)', duration: 1, ease: 'none' }, 0)
+        .to('.hero-copy', { yPercent: -42, autoAlpha: 0, duration: 0.58, ease: 'none' }, 0)
+        .to('.hero-rail', { yPercent: 24, autoAlpha: 0, duration: 0.5, ease: 'none' }, 0)
+        .to('.hero-foot', { yPercent: 28, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
+        .to('.hero-media', { xPercent: -74, yPercent: 10, scale: 1.02, duration: 1, ease: 'none' }, 0)
+        .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+        .to('.card-labels', { autoAlpha: 1, duration: 0.4, ease: 'none' }, 0.58);
+    });
+    heroMM.add('(max-width: 900px)', () => {
+      const heroTL = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero, start: 'top top', end: '+=95%',
+          pin: true, scrub: true, anticipatePin: 1
+        }
+      });
+      heroTL
+        .to(heroStage, { clipPath: 'inset(11% 7% 13% 7% round 16px)', duration: 1, ease: 'none' }, 0)
+        .to('.hero-copy', { yPercent: -35, autoAlpha: 0, duration: 0.55, ease: 'none' }, 0)
+        .to('.hero-foot', { yPercent: 28, autoAlpha: 0, duration: 0.45, ease: 'none' }, 0)
+        .to('.hero-media', { yPercent: -36, scale: 1.04, duration: 1, ease: 'none' }, 0)
+        .to('.hero-media img', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+        .to('.card-labels', { autoAlpha: 1, duration: 0.4, ease: 'none' }, 0.58);
+    });
+  }
 
   // subtle pointer parallax on portrait & HUD dial (desktop fine pointer)
   if (FINE && hero && heroMediaImg) {

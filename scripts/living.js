@@ -362,7 +362,7 @@
       else if (!raf && !hero.classList.contains('lv-off')) raf = requestAnimationFrame(loop);
     });
 
-    // fade HUD smoothly as hero scrolls out
+    // soften HUD gently as the hero window shrinks
     var sT = false;
     window.addEventListener('scroll', function () {
       if (sT) return;
@@ -370,9 +370,9 @@
       requestAnimationFrame(function () {
         sT = false;
         if (!hud) return;
-        var span = DESK ? HH * 1.4 : HH * 0.9;
+        var span = DESK ? HH * 1.6 : HH * 1.3;
         var p = Math.min(1, window.scrollY / Math.max(1, span));
-        hud.style.opacity = Math.max(0, 1 - p * 1.35).toFixed(3);
+        hud.style.opacity = Math.max(0.28, 1 - p * 0.72).toFixed(3);
       });
     }, { passive: true });
   }
