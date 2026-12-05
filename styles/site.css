@@ -766,7 +766,7 @@ main, .foot { position: relative; z-index: 1; }
 /* ============================================================
    04 WORKS
    ============================================================ */
-.works { padding: clamp(64px, 9vw, 120px) 0 0; border-bottom: 1px solid var(--border-subtle); position: relative; overflow: hidden; }
+.works { padding: clamp(64px, 9vw, 120px) 0 0; border-bottom: 1px solid var(--border-subtle); position: relative; overflow: hidden; overflow: clip; }
 .works-head {
   display: grid; grid-template-columns: 1fr; gap: 14px;
   align-items: end;
@@ -1626,8 +1626,9 @@ html.lb-open { overflow: hidden; }
     padding: clamp(82px, 10vh, 104px) 0 28px;
     box-sizing: border-box;
     overflow: hidden;
+    overflow: clip;
   }
-  .pin .track-wrap { overflow: hidden; }
+  .pin .track-wrap { overflow: hidden; overflow: clip; }
   .pin .track {
     display: flex;
     width: max-content;

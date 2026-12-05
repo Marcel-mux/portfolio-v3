@@ -307,6 +307,7 @@
      works track helpers (works natively on mobile + pinned on desktop)
      --------------------------------------------------------- */
   const track = $('#track');
+  const trackWrap = track ? track.parentElement : null;
   const rail = $('#trackRail');
   const cards = track ? $$('.card', track) : [];
   const navBtns = $$('.track-btn');
@@ -381,6 +382,26 @@
     });
 
     let railResizeT = 0;
+    let recentTrackPtr = 0;
+    track.addEventListener('pointerdown', () => { recentTrackPtr = performance.now(); }, { passive: true });
+    track.addEventListener('focusin', e => {
+      if (!isWorksPinned() || performance.now() - recentTrackPtr < 500) return;
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const idx = cards.indexOf(card);
+      if (idx < 0) return;
+      const r = card.getBoundingClientRect();
+      if (r.left >= 0 && r.right <= window.innerWidth) return;
+      const span = pinnedWorksST.end - pinnedWorksST.start;
+      const target = pinnedWorksST.start + (idx / Math.max(1, cards.length - 1)) * span;
+      if (lenis) lenis.scrollTo(target, { duration: 0.45 });
+      else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
+    });
+    if (trackWrap) {
+      trackWrap.addEventListener('scroll', () => {
+        if (isWorksPinned() && trackWrap.scrollLeft !== 0) trackWrap.scrollLeft = 0;
+      }, { passive: true });
+    }
     track.addEventListener('scroll', syncNativeRail, { passive: true });
     addEventListener('resize', () => {
       clearTimeout(railResizeT);
@@ -736,6 +757,8 @@
       let cachedDist = 0;
       let cachedRatio = 1;
       const measureDist = () => {
+        if (trackWrap) trackWrap.scrollLeft = 0;
+        if (track.scrollLeft) track.scrollLeft = 0;
         const cw = document.documentElement.clientWidth;
         cachedDist = Math.max(0, track.scrollWidth - cw);
         cachedRatio = cachedDist > 0 ? cw / (cachedDist + cw) : 1;
@@ -750,7 +773,7 @@
           start: 'top top',
           end: () => '+=' + Math.max(1, measureDist()),
           pin: true,
-          scrub: 1,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: () => measureDist(),
