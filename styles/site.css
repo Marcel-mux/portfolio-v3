@@ -1251,6 +1251,24 @@ main, .foot { position: relative; z-index: 1; }
   max-width: 48ch;
 }
 .log-card--dark .log-card-desc { color: var(--text-on-dark-2); }
+.log-card-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.log-card-link {
+  font-size: 14px;
+  padding: 2px 0 4px;
+}
+.log-card--dark .log-card-link {
+  color: var(--text-on-dark);
+  border-bottom-color: var(--border-dark);
+}
+.log-card--dark .log-card-link:hover {
+  color: #E97A5E;
+  border-bottom-color: #E97A5E;
+}
 
 .log-card-specs {
   margin: 0;
