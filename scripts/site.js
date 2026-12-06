@@ -641,7 +641,23 @@
     });
   }
 
-  if (!hasGsap) return;
+  const preloader = $('#preloader');
+  const preloaderBar = $('#preloaderBar');
+  const preloaderPct = $('#preloaderPct');
+  const preloaderStatus = $('#preloaderStatus');
+
+  if (!hasGsap) {
+    if (preloader) {
+      preloader.classList.add('is-leaving');
+      setTimeout(() => {
+        root.classList.remove('is-loading');
+        preloader.hidden = true;
+      }, 520);
+    } else {
+      root.classList.remove('is-loading');
+    }
+    return;
+  }
 
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ force3D: true });
@@ -688,15 +704,18 @@
   });
 
   /* ---------------------------------------------------------
-     intro choreography
+     intro choreography + editorial boot preloader handoff
      --------------------------------------------------------- */
   gsap.set('.hl-inner', { yPercent: 112 });
   gsap.set('.hero-sub, .hero-cta, .chip, .kicker, .hero-media, .hero-foot, .hero-rail', { autoAlpha: 0, y: 18 });
   gsap.set('.hero-br b', { scale: 1.35, autoAlpha: 0 });
   gsap.set('.nav', { autoAlpha: 0 });
 
-  gsap.timeline({
-    delay: 0.08,
+  const hasBootLoader = !!(preloader && root.classList.contains('is-loading') && !RM);
+
+  const introTL = gsap.timeline({
+    paused: hasBootLoader,
+    delay: hasBootLoader ? 0 : 0.08,
     defaults: { ease: 'expo.out' },
     onComplete: () => gsap.set('.hl-inner', { clearProps: 'willChange' })
   })
@@ -709,6 +728,68 @@
     .to('.hero-rail', { autoAlpha: 1, y: 0, duration: 0.9 }, 0.56)
     .to('.chip', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06 }, 0.62)
     .to('.hero-foot', { autoAlpha: 1, y: 0, duration: 0.8 }, 0.68);
+
+  if (hasBootLoader) {
+    if (lenis) lenis.stop();
+    const prog = { v: 0 };
+    let released = false;
+    const renderProgress = () => {
+      const n = Math.min(100, Math.round(prog.v));
+      if (preloaderPct) preloaderPct.textContent = String(n).padStart(3, '0');
+      if (preloaderBar) preloaderBar.style.transform = `scaleX(${Math.max(0.02, prog.v / 100)})`;
+      if (preloaderStatus) {
+        preloaderStatus.textContent = n < 45 ? 'MESH SYNC' : (n < 92 ? 'ASSETS READY' : 'ONLINE');
+      }
+    };
+
+    const finishPreloader = () => {
+      if (released) return;
+      released = true;
+      gsap.to(prog, {
+        v: 100,
+        duration: 0.24,
+        ease: 'power2.out',
+        onUpdate: renderProgress,
+        onComplete: () => {
+          const exitTL = gsap.timeline({
+            onComplete: () => {
+              root.classList.remove('is-loading');
+              preloader.hidden = true;
+              if (lenis) lenis.start();
+              ScrollTrigger.refresh();
+            }
+          });
+          exitTL
+            .to('.preloader-inner', { y: -18, autoAlpha: 0, duration: 0.26, ease: 'power2.in' }, 0)
+            .to(preloader, { yPercent: -100, duration: 0.68, ease: 'expo.inOut' }, 0.14)
+            .add(() => introTL.play(0), 0.34);
+        }
+      });
+    };
+
+    // Smooth initial ramp to ~82% while page/fonts settle
+    gsap.to(prog, {
+      v: 84,
+      duration: 0.72,
+      ease: 'power2.out',
+      onUpdate: renderProgress
+    });
+
+    const minDisplay = new Promise(r => setTimeout(r, 760));
+    const fontsReady = (document.fonts && document.fonts.ready)
+      ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))])
+      : Promise.resolve();
+    const docLoaded = document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise(r => addEventListener('load', r, { once: true }));
+
+    Promise.all([minDisplay, fontsReady, Promise.race([docLoaded, new Promise(r => setTimeout(r, 1400))])])
+      .then(finishPreloader);
+    setTimeout(finishPreloader, 2400);
+  } else {
+    root.classList.remove('is-loading');
+    if (preloader) preloader.hidden = true;
+  }
 
   /* ---------------------------------------------------------
      hero: Corvo-style shrinking window (pinned clip-path inset)

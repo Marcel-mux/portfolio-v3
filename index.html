@@ -7,7 +7,7 @@
 <meta name="description" content="Marcelino M. Turangan builds AI systems, full-stack PWAs and self-hosted Linux infrastructure from Nusantara (IKN), Indonesia. Selected work, process and contact.">
 <meta name="theme-color" content="#F4F3EF" id="metaThemeColor">
 <script>
-(function(){try{var k=localStorage.getItem('mt-theme');var t=(k==='dark'||k==='light')?k:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;var m=document.getElementById('metaThemeColor');if(m)m.content=t==='dark'?'#141412':'#F4F3EF';}catch(_){}})();
+(function(){try{var k=localStorage.getItem('mt-theme');var t=(k==='dark'||k==='light')?k:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;var m=document.getElementById('metaThemeColor');if(m)m.content=t==='dark'?'#141412':'#F4F3EF';if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.documentElement.classList.add('is-loading');}}catch(_){}})();
 </script>
 <link rel="canonical" href="https://marcelt.my.id/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -33,6 +33,35 @@
 <link rel="stylesheet" href="styles/living.css">
 </head>
 <body data-page="home">
+
+<!-- editorial boot curtain / preloader -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <div class="preloader-bar preloader-bar--top mono">
+      <span>IKN · UTC+8</span>
+      <span class="preloader-live"><i></i>BOOT · 2026</span>
+    </div>
+
+    <div class="preloader-center">
+      <svg class="preloader-mark" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+        <rect class="pm-bg" width="64" height="64" rx="14"/>
+        <path class="pm-fg" d="M9 46V18h5.5L20 29l5.5-11H31v28h-5V27.5L21.4 36.5h-2.8L14 27.5V46H9z"/>
+        <path class="pm-fg" d="M35 18h19v5h-7v23h-5V23h-7v-5z"/>
+        <circle class="pm-dot" cx="52.5" cy="42.5" r="3.5"/>
+      </svg>
+      <p class="preloader-name mono">Marcelino Turangan</p>
+      <div class="preloader-meter">
+        <div class="preloader-rail"><span id="preloaderBar"></span></div>
+        <span class="preloader-pct mono" id="preloaderPct">000</span>
+      </div>
+    </div>
+
+    <div class="preloader-bar preloader-bar--bot mono">
+      <span>SYSTEMS &amp; WEB</span>
+      <span id="preloaderStatus">INITIALIZING</span>
+    </div>
+  </div>
+</div>
 
 <!-- kinetic topographic & architectural signal field, pointer-free -->
 <div class="ambient-bg" id="ambientBg" aria-hidden="true">
