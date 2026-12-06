@@ -129,7 +129,11 @@
     if (!t) return;
     e.preventDefault();
     setMenu(false);
-    const scrollTarget = (id === '#log' && pinnedLogST) ? pinnedLogST.start : t;
+    const scrollTarget =
+      (id === '#work' && pinnedWorksST) ? pinnedWorksST.start
+      : (id === '#process' && pinnedProcessST) ? pinnedProcessST.start
+      : (id === '#log' && pinnedLogST) ? pinnedLogST.start
+      : t;
     if (lenis) { lenis.start(); lenis.scrollTo(scrollTarget, { offset: 0, duration: 1.3 }); }
     else if (typeof scrollTarget === 'number') window.scrollTo({ top: scrollTarget, behavior: RM ? 'auto' : 'smooth' });
     else scrollTarget.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
@@ -829,6 +833,12 @@
      works: pinned horizontal scroll gallery (>=769px) + entrance
      --------------------------------------------------------- */
   if (track) {
+    const revealWorksAll = () => {
+      $$('#work .lv-obs, #work .lv-h, #work .lv-r').forEach(el => {
+        el.classList.add('lv-in');
+        el.classList.remove('lv-obs');
+      });
+    };
     const worksMM = gsap.matchMedia();
     worksMM.add('(min-width: 769px)', () => {
       let cachedDist = 0;
@@ -854,15 +864,24 @@
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: () => measureDist(),
+          onEnter: revealWorksAll,
+          onEnterBack: revealWorksAll,
           onUpdate: self => {
             setRailProgress(self.progress, cachedRatio);
             highlightActiveCard(self.progress);
           }
         }
       });
+      const worksRevealST = ScrollTrigger.create({
+        trigger: '.works',
+        start: 'top 90%',
+        once: true,
+        onEnter: revealWorksAll
+      });
       pinnedWorksST = tween.scrollTrigger;
       return () => {
         pinnedWorksST = null;
+        worksRevealST.kill();
         gsap.set(track, { clearProps: 'transform' });
       };
     });
