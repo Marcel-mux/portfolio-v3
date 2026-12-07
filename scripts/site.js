@@ -430,7 +430,7 @@
   }
 
   if (track) {
-    const isWorksPinned = () => !!(pinnedWorksST && matchMedia('(min-width: 769px)').matches);
+    const isWorksPinned = () => !!pinnedWorksST;
 
     const syncNativeRail = () => {
       if (isWorksPinned()) return;
@@ -445,7 +445,8 @@
       if (isWorksPinned()) {
         const span = pinnedWorksST.end - pinnedWorksST.start;
         const step = span / Math.max(1, cards.length - 1);
-        const curY = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, window.scrollY));
+        const scrollPos = lenis ? lenis.scroll : window.scrollY;
+        const curY = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, scrollPos));
         const target = Math.max(pinnedWorksST.start, Math.min(pinnedWorksST.end, curY + dir * step));
         if (lenis) lenis.scrollTo(target, { duration: 0.7 });
         else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
@@ -504,7 +505,7 @@
   let currentActiveStep = -1;
 
   function scrollProcessMediaTo(idx) {
-    if (!processMedia || !figs[idx] || matchMedia('(min-width: 901px)').matches) return;
+    if (!processMedia || !figs[idx] || pinnedProcessST) return;
     suppressMediaSyncUntil = performance.now() + 550;
     const left = figs[idx].offsetLeft - (processMedia.clientWidth - figs[idx].clientWidth) / 2;
     processMedia.scrollTo({ left: Math.max(0, left), behavior: RM ? 'auto' : 'smooth' });
@@ -522,38 +523,40 @@
         p.setAttribute('aria-selected', String(on));
       });
     }
-    if (bar && (!pinnedProcessST || !matchMedia('(min-width: 901px)').matches)) {
+    if (bar && !pinnedProcessST) {
       bar.style.transform = `scaleX(${(safeIdx + 1) / steps.length})`;
     }
     if (opts && opts.syncScroll) scrollProcessMediaTo(safeIdx);
   }
 
+  function goToProcessStep(idx) {
+    if (pinnedProcessST) {
+      const span = pinnedProcessST.end - pinnedProcessST.start;
+      const target = pinnedProcessST.start + ((idx + 0.15) / steps.length) * span;
+      if (lenis) lenis.scrollTo(target, { duration: 0.8 });
+      else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
+    } else {
+      setActiveStep(idx, { syncScroll: true });
+    }
+  }
+
   if (steps.length && figs.length) {
     steps.forEach((st, i) => {
-      st.addEventListener('click', () => {
-        if (pinnedProcessST && matchMedia('(min-width: 901px)').matches) {
-          const span = pinnedProcessST.end - pinnedProcessST.start;
-          const target = pinnedProcessST.start + ((i + 0.15) / steps.length) * span;
-          if (lenis) lenis.scrollTo(target, { duration: 0.8 });
-          else window.scrollTo({ top: target, behavior: RM ? 'auto' : 'smooth' });
-        } else {
-          setActiveStep(i, { syncScroll: true });
-        }
-      });
+      st.addEventListener('click', () => goToProcessStep(i));
     });
 
     procPills.forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.procStep) || 0;
-        setActiveStep(idx, { syncScroll: true });
+        goToProcessStep(idx);
       });
     });
 
-    // mobile: sync horizontal swipe in #processMedia back to active .step
+    // fallback when unpinned: sync horizontal swipe in #processMedia back to active .step
     if (processMedia) {
       let pmTimer = 0;
       processMedia.addEventListener('scroll', () => {
-        if (matchMedia('(min-width: 901px)').matches) return;
+        if (pinnedProcessST) return;
         if (performance.now() < suppressMediaSyncUntil) return;
         clearTimeout(pmTimer);
         pmTimer = setTimeout(() => {
@@ -570,10 +573,10 @@
       }, { passive: true });
     }
 
-    // mobile: highlight step currently reading in viewport & sync process card
+    // fallback when unpinned: highlight step reading in viewport
     if ('IntersectionObserver' in window) {
       const stepIO = new IntersectionObserver(entries => {
-        if (matchMedia('(min-width: 901px)').matches && pinnedProcessST) return;
+        if (pinnedProcessST) return;
         entries.forEach(en => {
           if (!en.isIntersecting) return;
           const idx = steps.indexOf(en.target);
@@ -911,7 +914,7 @@
   }
 
   /* ---------------------------------------------------------
-     works: pinned horizontal scroll gallery (>=769px) + entrance
+     works: pinned horizontal scroll gallery (desktop + mobile)
      --------------------------------------------------------- */
   if (track) {
     const revealWorksAll = () => {
@@ -920,8 +923,7 @@
         el.classList.remove('lv-obs');
       });
     };
-    const worksMM = gsap.matchMedia();
-    worksMM.add('(min-width: 769px)', () => {
+    const mountWorksPin = (scrollScale = 1) => {
       let cachedDist = 0;
       let cachedRatio = 1;
       const measureDist = () => {
@@ -939,7 +941,7 @@
         scrollTrigger: {
           trigger: '.works',
           start: 'top top',
-          end: () => '+=' + Math.max(1, measureDist()),
+          end: () => '+=' + Math.max(1, Math.round(measureDist() * scrollScale)),
           pin: true,
           scrub: true,
           anticipatePin: 1,
@@ -965,7 +967,10 @@
         worksRevealST.kill();
         gsap.set(track, { clearProps: 'transform' });
       };
-    });
+    };
+    const worksMM = gsap.matchMedia();
+    worksMM.add('(min-width: 769px)', () => mountWorksPin(1));
+    worksMM.add('(max-width: 768px)', () => mountWorksPin(0.85));
 
     gsap.fromTo('.card', { y: 24 }, {
       y: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out',
@@ -974,23 +979,43 @@
   }
 
   /* ---------------------------------------------------------
-     process: pinned four-step story (desktop)
+     process: pinned four-step story (desktop + mobile)
      --------------------------------------------------------- */
   if (steps.length && figs.length) {
-    ScrollTrigger.matchMedia({
-      '(min-width: 901px)': function () {
-        pinnedProcessST = ScrollTrigger.create({
-          trigger: '.process', start: 'top top', end: '+=185%',
-          pin: true, scrub: true, anticipatePin: 1,
-          onUpdate: s => {
-            const idx = Math.min(steps.length - 1, Math.floor(s.progress * steps.length));
-            setActiveStep(idx);
-            if (bar) bar.style.transform = `scaleX(${Math.max(0.05, s.progress)})`;
-          }
-        });
-        return () => { pinnedProcessST = null; };
-      }
-    });
+    const revealProcessAll = () => {
+      $$('#process .lv-obs, #process .lv-h, #process .lv-r').forEach(el => {
+        el.classList.add('lv-in');
+        el.classList.remove('lv-obs');
+      });
+    };
+    const mountProcessPin = endOffset => {
+      const st = ScrollTrigger.create({
+        trigger: '.process', start: 'top top', end: endOffset,
+        pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true,
+        onEnter: revealProcessAll,
+        onEnterBack: revealProcessAll,
+        onUpdate: s => {
+          const idx = Math.min(steps.length - 1, Math.floor(s.progress * steps.length));
+          setActiveStep(idx);
+          if (bar) bar.style.transform = `scaleX(${Math.max(0.05, s.progress)})`;
+        }
+      });
+      const revealST = ScrollTrigger.create({
+        trigger: '.process',
+        start: 'top 90%',
+        once: true,
+        onEnter: revealProcessAll
+      });
+      pinnedProcessST = st;
+      return () => {
+        pinnedProcessST = null;
+        st.kill();
+        revealST.kill();
+      };
+    };
+    const processMM = gsap.matchMedia();
+    processMM.add('(min-width: 901px)', () => mountProcessPin('+=185%'));
+    processMM.add('(max-width: 900px)', () => mountProcessPin('+=155%'));
   }
 
   /* ---------------------------------------------------------
