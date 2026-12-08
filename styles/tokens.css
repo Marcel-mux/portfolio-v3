@@ -20,6 +20,11 @@
   --bg-band-rev: rgba(234, 232, 225, .48);
   --bg-dim: #0C0C0B;
 
+  /* atmospheric washes */
+  --wash-a: radial-gradient(circle, rgba(196, 74, 44, .105) 0%, rgba(216, 174, 140, .14) 40%, transparent 72%);
+  --wash-b: radial-gradient(circle, rgba(255, 252, 244, .78) 0%, rgba(216, 204, 182, .34) 46%, transparent 74%);
+  --hero-wash-a: rgba(184, 62, 37, .055);
+  --hero-wash-b: rgba(255, 253, 248, .58);
   --hero-void: #161614;
 
   /* ink */
@@ -94,6 +99,10 @@
   --bg-band-rev: rgba(27, 26, 23, .62);
   --bg-dim: #050504;
 
+  --wash-a: radial-gradient(circle, rgba(214, 82, 50, .14) 0%, rgba(184, 62, 37, .06) 44%, transparent 72%);
+  --wash-b: radial-gradient(circle, rgba(168, 130, 92, .11) 0%, rgba(116, 94, 70, .05) 48%, transparent 74%);
+  --hero-wash-a: rgba(233, 122, 94, .085);
+  --hero-wash-b: rgba(168, 130, 92, .055);
   --hero-void: #080807;
 
   --text-primary: #EFEDE6;

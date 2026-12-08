@@ -17,16 +17,96 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
+  function pad(n, l) { n = String(n); while (n.length < (l || 2)) n = '0' + n; return n; }
+
   root.classList.add('lv-on');
   document.addEventListener('visibilitychange', function () {
     root.classList.toggle('lv-hidden', document.hidden);
   });
 
   /* ---------- reveal helpers ---------- */
+  var wordIdx;
+  function splitNode(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (k) {
+      if (k.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        k.nodeValue.split(/(\s+)/).forEach(function (p) {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+          var w = el('span', 'lv-w');
+          var i = el('span', 'lv-wi');
+          i.textContent = p;
+          i.style.setProperty('--d', Math.min(wordIdx++, 12) * 42 + 'ms');
+          w.setAttribute('aria-hidden', 'true');
+          w.appendChild(i);
+          frag.appendChild(w);
+        });
+        k.parentNode.replaceChild(frag, k);
+      } else if (k.nodeType === 1 && k.tagName !== 'BR') {
+        splitNode(k);
+      }
+    });
+  }
+
+  function heads(sel) {
+    $$(sel).forEach(function (h) {
+      if (h.classList.contains('lv-h')) return;
+      var label = h.getAttribute('aria-label') || h.textContent.replace(/\s+/g, ' ').trim();
+      wordIdx = 0;
+      splitNode(h);
+      h.classList.add('lv-h', 'lv-obs');
+      h.setAttribute('aria-label', label);
+    });
+  }
+
+  function rises(sel) {
+    $$(sel).forEach(function (e) {
+      if (!e.classList.contains('lv-r') && !e.classList.contains('lv-h')) e.classList.add('lv-r', 'lv-obs');
+    });
+  }
+
+  function scramble(node) {
+    var final = node.textContent, n = final.length, t0 = performance.now(), dur = 560;
+    if (!/\d/.test(final)) return;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), out = '';
+      for (var i = 0; i < n; i++) {
+        var c = final.charAt(i);
+        out += (/\d/.test(c) && p < (i + 1) / n * 0.9 + 0.1) ? String(Math.floor(Math.random() * 10)) : c;
+      }
+      node.textContent = out;
+      if (p < 1) requestAnimationFrame(step); else node.textContent = final;
+    })(t0);
+  }
+
   function reveal(target, d) {
+    if (target.classList.contains('lv-h')) {
+      target.classList.add('lv-in');
+      target.classList.remove('lv-obs');
+      setTimeout(function () {
+        target.classList.remove('lv-h');
+        $$('.lv-w', target).forEach(function (w) { w.style.clipPath = 'none'; });
+        $$('.lv-wi', target).forEach(function (i) { i.style.transform = 'none'; i.style.transition = 'none'; });
+      }, 2400);
+      return;
+    }
+    var fixed = target.getAttribute('data-lv-d');
+    if (fixed != null) d = +fixed;
     target.style.setProperty('--lv-d', d + 'ms');
     target.classList.add('lv-in');
     target.classList.remove('lv-obs');
+    if (target.hasAttribute('data-lv-keep')) {
+      setTimeout(function () { target.classList.remove('lv-r'); }, 1800 + d);
+    } else if (target.classList.contains('lv-r')) {
+      setTimeout(function () {
+        target.classList.remove('lv-r', 'lv-in');
+        target.style.removeProperty('--lv-d');
+      }, 1800 + d);
+    }
+    if (target.matches('.label')) {
+      var sp = $('span', target);
+      if (sp) scramble(sp);
+    }
   }
 
   /* ---------- fast-scroll catchup (auto-unhooks once all reveals complete) ---------- */
@@ -70,7 +150,7 @@
   }
   var contactSec = $('.contact');
   if (contactSec) {
-    var cb = band(['END-TO-END', 'Solo ownership', 'SELF-HOSTED', 'Oracle ARM64', 'OPEN SOURCE'], true);
+    var cb = band(['ZERO HANDOFFS', 'Solo ownership', 'SELF-HOSTED', '24/7 Uptime', 'OPEN SOURCE'], true);
     contactSec.parentNode.insertBefore(cb, contactSec);
   }
 
@@ -98,33 +178,52 @@
     }, { rootMargin: margin || '60px 0px' }).observe(host);
   }
 
-  /* ---------- reveal assignments (only section edge border draws; content stays legible) ---------- */
+  /* ---------- reveal assignments (no overlap with GSAP transforms) ---------- */
+  heads('.h2, .log-card-title');
+  rises('.label, .metric, .approach-img, .approach-note > *, .approach-facts > div, .card-top, .log-note, .log-card-top, .log-card-desc, .log-card-specs > div, .tier, .contact-sub, .contact-form .field, .contact-form > .btn, .contact-meta > *, .foot-grid > div, .foot-legal, .works-ctrl');
+
+  $$('.tier').forEach(function (t, i) { t.setAttribute('data-lv-d', String(i * 110)); });
+
+  if ('IntersectionObserver' in window) {
+    rio = new IntersectionObserver(function (es) {
+      var vis = es.filter(function (e) { return e.isIntersecting; });
+      vis.sort(function (a, b) { return (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1; });
+      vis.forEach(function (e, i) { rio.unobserve(e.target); reveal(e.target, Math.min(i, 6) * 60); });
+    }, { threshold: 0.02, rootMargin: '0px 0px -2% 0px' });
+    $$('.lv-obs').forEach(function (e) { rio.observe(e); });
+  } else {
+    $$('.lv-r').forEach(function (e) { e.classList.remove('lv-r'); });
+  }
+
+  /* section edge rules with travelling spark */
   function edge(sec) {
     sec.classList.add('lv-sec');
-    var l = el('div', 'lv-line lv-a lv-obs');
+    var l = el('div', 'lv-line lv-a', '<i></i>');
     l.setAttribute('data-lv-keep', '');
     l.setAttribute('aria-hidden', 'true');
     sec.insertBefore(l, sec.firstChild);
     if (rio) rio.observe(l);
   }
-  if ('IntersectionObserver' in window) {
-    rio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        rio.unobserve(e.target);
-        reveal(e.target, 0);
-      });
-    }, { threshold: 0.02, rootMargin: '0px 0px -2% 0px' });
-  }
   ['.metrics', '.approach', '.works', '.process', '.log', '.services', '.contact'].forEach(function (s) {
     var x = $(s); if (x) edge(x);
   });
 
-  /* ---------- A. hero & contact live WITA clock (genuine Asia/Makassar time) ---------- */
+  /* ---------- A. hero HUD: blueprint crosses, spot, dust, live readouts ---------- */
   var hero = $('.hero');
   if (hero) {
-    var clockHmEl = $('[data-h="clock-hm"]');
+    var barsEl = $('#hudBars');
+    if (barsEl) {
+      var bars = '';
+      for (var b = 0; b < 24; b++) bars += '<i style="animation-delay:' + (-(b * 0.13 % 1.9)).toFixed(2) + 's;animation-duration:' + (1.5 + (b % 5) * 0.2).toFixed(2) + 's"></i>';
+      barsEl.innerHTML = bars;
+    }
+
+    var clockEl = $('[data-h="clock"]');
     var clock2El = $('[data-h="clock2"]');
+    var syncEl = $('[data-h="sync"]');
+    var bigEl = $('[data-h="big"]');
+    var svcEl = $('[data-h="svc"]');
+    var upEl = $('[data-h="uptime"]');
 
     var fmtWita = null;
     try {
@@ -137,23 +236,34 @@
       return fmtWita ? fmtWita.format(new Date()) : new Date().toTimeString().slice(0, 8);
     }
 
-    var hmTextNode = null;
-    if (clockHmEl) {
-      hmTextNode = document.createTextNode(witaStr().slice(0, 5));
-      clockHmEl.textContent = '';
-      clockHmEl.appendChild(hmTextNode);
-      var tzEl = document.createElement('span');
-      tzEl.textContent = 'UTC+8';
-      clockHmEl.appendChild(tzEl);
+    var upDays = 41 + Math.floor(Math.random() * 8);
+    if (upEl) upEl.textContent = upDays + 'd';
+    if (svcEl) svcEl.textContent = '10';
+    if (syncEl) syncEl.textContent = witaStr().slice(0, 5);
+
+    var bigTextNode = null;
+    if (bigEl) {
+      bigTextNode = document.createTextNode('99.86');
+      bigEl.textContent = '';
+      bigEl.appendChild(bigTextNode);
+      var pctEl = document.createElement('span');
+      pctEl.textContent = '%';
+      bigEl.appendChild(pctEl);
     }
 
-    var hudTimer = 0, lastClockMin = '';
+    var t0 = performance.now(), hudTimer = 0, lastClockMin = '';
     function tickHud() {
-      var hm = witaStr().slice(0, 5);
-      if (hm !== lastClockMin) {
+      var s = (performance.now() - t0) / 1000;
+      var wt = witaStr();
+      if (clockEl) clockEl.textContent = wt;
+      var hm = wt.slice(0, 5);
+      if (clock2El && hm !== lastClockMin) {
         lastClockMin = hm;
-        if (hmTextNode) hmTextNode.nodeValue = hm;
-        if (clock2El) clock2El.textContent = hm;
+        clock2El.textContent = hm;
+      }
+      if (bigTextNode) {
+        var v = 99.86 + 0.08 * Math.abs(Math.sin(s / 7.3));
+        bigTextNode.nodeValue = v.toFixed(2);
       }
     }
     tickHud();
@@ -161,7 +271,7 @@
       function () {
         if (!hudTimer) {
           tickHud();
-          hudTimer = setInterval(tickHud, 5000);
+          hudTimer = setInterval(tickHud, 1000);
         }
       },
       function () {
@@ -174,12 +284,23 @@
         hudTimer = 0;
       } else if (!hudTimer && !hero.classList.contains('lv-off')) {
         tickHud();
-        hudTimer = setInterval(tickHud, 5000);
+        hudTimer = setInterval(tickHud, 1000);
       }
     });
   }
 
-  /* ---------- C. process: rotating calibration ring ---------- */
+  /* ---------- B. approach: viewfinder brackets ---------- */
+  var approach = $('.approach');
+  if (approach) {
+    var ai = $('.approach-img');
+    if (ai) {
+      var br = el('div', 'lv-br lv-a', '<b></b><b></b><b></b><b></b><span class="tag mono">REC · 2026</span>');
+      br.setAttribute('aria-hidden', 'true');
+      ai.appendChild(br);
+    }
+  }
+
+  /* ---------- C. process: rotating calibration ring + live cycle timer ---------- */
   var ps = $('#processStage');
   var pm = $('#processMedia');
   var pHost = ps || pm;
@@ -198,25 +319,60 @@
     );
     ring.setAttribute('aria-hidden', 'true');
     pHost.insertBefore(ring, pHost.firstChild);
+
+    var timer = el('div', 'lv-timer lv-a mono', 'Telemetry <b data-h="timer">00:00</b>');
+    timer.setAttribute('aria-hidden', 'true');
+    pHost.appendChild(timer);
+    var tb = $('b', timer), ts = 0, tint = 0;
+    function tTick() {
+      ts = (ts + 1) % 3600;
+      if (tb) tb.textContent = pad(Math.floor(ts / 60)) + ':' + pad(ts % 60);
+    }
+    var procSec = $('.process');
+    if (procSec) {
+      watch(procSec,
+        function () { if (!tint) tint = setInterval(tTick, 1000); },
+        function () { clearInterval(tint); tint = 0; }, '0px');
+    }
   }
 
-  /* ---------- E. contact: beam ---------- */
+  /* ---------- E. contact: beam + availability pill ---------- */
   if (contactSec) {
     var beam = el('div', 'lv-hbeam lv-a');
     beam.setAttribute('aria-hidden', 'true');
     contactSec.appendChild(beam);
+    var inner = $('.contact-inner', contactSec), lab = inner ? $('.label', inner) : null;
+    if (lab) {
+      lab.insertAdjacentElement('afterend', el('p', 'lv-left mono', 'Q1 2027 intake open · <b>2</b> build slots'));
+    }
   }
 
   /* ---------- F. footer ticker ---------- */
   var tick = $('#tickerTrack');
   if (tick) {
     var items = [
-      'AI AGENTS', 'FULL-STACK PWA', 'LINUX OPS', 'NUSANTARA · UTC+8',
-      'ORACLE ARM64', 'TAILSCALE MESH', '9ROUTER FALLBACK', 'END-TO-END OPS'
+      'AI AGENTS', 'FULL-STACK PWA', 'LINUX OPS', 'IKN · UTC+8',
+      'ORACLE ARM64', 'TAILSCALE MESH', '9ROUTER FALLBACK', '24/7 UPTIME'
     ];
     var one = items.map(function (t) { return '<span>' + t + '</span><b>·</b>'; }).join('');
     tick.innerHTML = one + one;
   }
+
+  /* ---------- G. card scan alignment ---------- */
+  function syncScanHeights() {
+    $$('.card-media').forEach(function (m) {
+      var scan = $('.card-scan', m);
+      if (!scan) return;
+      if (m.clientHeight > 0) scan.style.setProperty('--scan-h', m.clientHeight + 'px');
+    });
+  }
+  var scanResizeTimer = 0;
+  syncScanHeights();
+  window.addEventListener('resize', function () {
+    clearTimeout(scanResizeTimer);
+    scanResizeTimer = setTimeout(syncScanHeights, 140);
+  }, { passive: true });
+  window.addEventListener('load', syncScanHeights);
 
   /* ---------- safety net: ensure visible elements always show ---------- */
   window.addEventListener('load', function () {

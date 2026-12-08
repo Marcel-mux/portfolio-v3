@@ -741,7 +741,7 @@
       if (preloaderPct) preloaderPct.textContent = String(n).padStart(3, '0');
       if (preloaderBar) preloaderBar.style.transform = `scaleX(${Math.max(0.02, prog.v / 100)})`;
       if (preloaderStatus) {
-        preloaderStatus.textContent = n < 45 ? 'FONTS' : (n < 92 ? 'ASSETS' : 'READY');
+        preloaderStatus.textContent = n < 45 ? 'MESH SYNC' : (n < 92 ? 'ASSETS READY' : 'ONLINE');
       }
     };
 
